@@ -1,1 +1,49 @@
-# maxs-card
+# Die Gruft des Schmieds
+
+Weihnachtsrätsel für Max: ein Dungeon-Minesweeper auf einem 7×7-Raster.
+Wer alle sicheren Platten aufdeckt, öffnet die Truhe mit dem Bambu Lab P2S
+und dem Link zur Bedienungsanleitung.
+
+## Was wo ist
+
+| Datei | Inhalt |
+|---|---|
+| `src/config.js` | Level, Gruß, Link zur Anleitung, Bildpfad |
+| `src/App.vue` | Spielzustand (Aufdecken, Markieren, W20-Wurf, Sieg) |
+| `src/style.css` | Fast alles Sichtbare: Mauerwerk, Fackellicht, Plattenflip, W20, Truhe, Ersatz-Drucker |
+| `public/p2s.jpg` | **Leg hier ein Foto des P2S ab.** Fehlt es, erscheint ein animierter CSS-Drucker. |
+
+Das Level ist von Hand festgelegt und mit einem Solver geprüft: Es lässt sich
+vom Eingang (unten Mitte) aus komplett ohne Raten lösen.
+
+## Einmalig einrichten (Mac)
+
+1. Node.js installieren (https://nodejs.org, LTS-Version).
+2. Im Terminal in diesen Ordner wechseln und `npm install` ausführen.
+3. **Feste IP für den Mac:** Im Router (z. B. FRITZ!Box: Heimnetz → Netzwerk →
+   Gerät bearbeiten → „Diesem Netzwerkgerät immer die gleiche IPv4-Adresse
+   zuweisen") eine feste Adresse vergeben. Die aktuelle IP zeigt
+   `ipconfig getifaddr en0`.
+4. **QR-Code erzeugen** (Beispiel-IP ersetzen):
+   ```
+   npm run qr -- http://192.168.1.50:8080
+   ```
+   Die SVG ist schwarz-weiß und lässt sich verlustfrei auf die Karte setzen.
+
+## Am Weihnachtstag
+
+```
+npm run host          # baut die App und startet sie auf Port 8080
+caffeinate -d         # in einem zweiten Terminalfenster: Mac bleibt wach
+```
+
+- Beim ersten Start fragt macOS, ob `node` eingehende Verbindungen annehmen
+  darf: **Erlauben**.
+- Max' Handy muss im selben WLAN sein (nicht im Gastnetz, das isoliert Geräte).
+- Vorher mit einem anderen Handy den QR-Code testen.
+
+## Zum Testen während der Entwicklung
+
+```
+npm run dev           # mit Live-Reload, ebenfalls im Netzwerk erreichbar
+```
