@@ -1,0 +1,418 @@
+/* ============ Grundton: Stein, Pergament, Fackellicht ============ */
+:root {
+  --stein: #2a2622;
+  --stein-hell: #3d3731;
+  --fuge: #120f0c;
+  --pergament: #e9dcc0;
+  --tinte: #2b1d12;
+  --feuer: #ffb347;
+  --glut: #d9531e;
+  --gold: #f2c14e;
+  --schrift: Georgia, 'Palatino Linotype', 'Book Antiqua', serif;
+}
+
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+
+html, body {
+  height: 100%;
+  background: #0d0b09;
+  color: var(--pergament);
+  font-family: var(--schrift);
+  overscroll-behavior: none;
+  user-select: none;
+}
+
+#app { min-height: 100%; }
+
+.gruft {
+  position: relative;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+  overflow: hidden;
+  /* Mauerwerk im Hintergrund, nur aus Verläufen */
+  background:
+    linear-gradient(90deg, transparent 49%, var(--fuge) 49% 51%, transparent 51%) 0 0 / 80px 40px,
+    linear-gradient(90deg, transparent 49%, var(--fuge) 49% 51%, transparent 51%) 40px 20px / 80px 40px,
+    linear-gradient(0deg, transparent 47%, var(--fuge) 47% 53%, transparent 53%) 0 0 / 80px 20px,
+    radial-gradient(ellipse at 50% 40%, #2b241e 0%, #0d0b09 75%);
+  background-blend-mode: multiply;
+}
+
+/* Flackerndes Fackellicht */
+.fackelschein {
+  position: absolute;
+  inset: -20%;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 35%, rgba(255, 170, 80, 0.22), transparent 55%);
+  animation: flackern 2.8s infinite steps(1, end), atmen 6s ease-in-out infinite;
+  mix-blend-mode: screen;
+}
+@keyframes flackern {
+  0%, 100% { opacity: 1; }
+  12% { opacity: 0.82; }
+  20% { opacity: 0.95; }
+  47% { opacity: 0.78; }
+  53% { opacity: 1; }
+  78% { opacity: 0.88; }
+}
+@keyframes atmen {
+  0%, 100% { transform: scale(1) translateY(0); }
+  50% { transform: scale(1.06) translateY(-2%); }
+}
+
+/* ============ Knöpfe ============ */
+.knopf {
+  display: inline-block;
+  margin-top: 1.2rem;
+  padding: 0.8rem 1.4rem;
+  font: 700 1.1rem var(--schrift);
+  color: var(--tinte);
+  text-decoration: none;
+  background: linear-gradient(#ffd77a, #d99a2b);
+  border: 2px solid #6b4314;
+  border-radius: 6px;
+  box-shadow: 0 4px 0 #6b4314, 0 0 20px rgba(255, 179, 71, 0.4);
+  cursor: pointer;
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.knopf:active { transform: translateY(4px); box-shadow: 0 0 0 #6b4314; }
+
+/* ============ Intro als Schriftrolle ============ */
+.schriftrolle {
+  position: relative;
+  max-width: 26rem;
+  padding: 2rem 1.6rem;
+  color: var(--tinte);
+  text-align: center;
+  background:
+    radial-gradient(circle at 20% 15%, rgba(120, 80, 30, 0.18), transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(120, 80, 30, 0.22), transparent 45%),
+    var(--pergament);
+  border-radius: 4px;
+  box-shadow: 0 0 0 6px #8a6a3a, 0 0 40px rgba(0, 0, 0, 0.8);
+  animation: entrollen 1s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.schriftrolle::before, .schriftrolle::after {
+  content: '';
+  position: absolute;
+  left: -14px; right: -14px;
+  height: 18px;
+  background: linear-gradient(#a37a42, #5e3f1a);
+  border-radius: 9px;
+}
+.schriftrolle::before { top: -16px; }
+.schriftrolle::after { bottom: -16px; }
+@keyframes entrollen {
+  from { clip-path: inset(48% 0 48% 0); }
+  to { clip-path: inset(-30px -30px -30px -30px); }
+}
+.schriftrolle h1 {
+  font-size: 1.8rem;
+  font-variant: small-caps;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.8rem;
+}
+.schriftrolle p { margin: 0.5rem 0; line-height: 1.45; }
+.schriftrolle ul { text-align: left; padding-left: 1.1rem; margin: 0.8rem 0; line-height: 1.45; }
+.schriftrolle li { margin: 0.35rem 0; }
+.tipp { font-style: italic; opacity: 0.8; }
+
+/* ============ Spielfeld ============ */
+.spielfeld {
+  position: relative;
+  width: min(94vw, 28rem);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.leiste {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.95rem;
+  text-shadow: 0 0 8px rgba(255, 179, 71, 0.6);
+}
+.leiste .verbraucht { opacity: 0.45; text-decoration: line-through; }
+
+.raster {
+  display: grid;
+  grid-template-columns: repeat(var(--n), 1fr);
+  gap: 4px;
+  padding: 8px;
+  background: var(--fuge);
+  border: 3px solid #4a3f35;
+  border-radius: 6px;
+  box-shadow: inset 0 0 25px #000, 0 10px 40px rgba(0, 0, 0, 0.7);
+  perspective: 600px;
+}
+
+/* Jede Platte ist eine Karte mit Vorder- und Rückseite */
+.platte {
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
+  animation: auftauchen 0.5s var(--verz) backwards;
+}
+@keyframes auftauchen {
+  from { opacity: 0; transform: translateY(-12px) scale(0.8); }
+}
+.platte.offen { transform: rotateY(180deg); }
+
+.vorne, .hinten {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 4px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Verdeckte Steinplatte mit Rissen */
+.vorne {
+  background:
+    linear-gradient(135deg, transparent 60%, rgba(0, 0, 0, 0.35) 61% 63%, transparent 64%),
+    linear-gradient(35deg, transparent 30%, rgba(0, 0, 0, 0.25) 31% 32%, transparent 33%),
+    radial-gradient(circle at 30% 25%, var(--stein-hell), var(--stein));
+  box-shadow: inset 2px 2px 0 rgba(255, 255, 255, 0.08), inset -3px -3px 0 rgba(0, 0, 0, 0.45);
+}
+.platte:active:not(.offen) .vorne { filter: brightness(1.3); }
+
+/* Schild-Markierung */
+.platte.markiert .vorne::after {
+  content: '🛡';
+  font-size: 1.3rem;
+  filter: drop-shadow(0 0 4px var(--feuer));
+  animation: aufsetzen 0.3s ease-out;
+}
+@keyframes aufsetzen { from { transform: scale(2); opacity: 0; } }
+
+/* Aufgedeckt: heller Boden mit Rune */
+.hinten {
+  transform: rotateY(180deg);
+  background: radial-gradient(circle, #5a4a3a, #2e251d);
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8);
+  font-weight: 700;
+  font-size: clamp(1rem, 5vw, 1.5rem);
+  text-shadow: 0 0 6px currentColor;
+}
+.z1 .hinten { color: #8fd3ff; }
+.z2 .hinten { color: #9be37a; }
+.z3 .hinten { color: #ffb347; }
+.z4 .hinten { color: #ff6b5b; }
+.z5 .hinten, .z6 .hinten { color: #e08cff; }
+
+.platte.falle .hinten {
+  background: radial-gradient(circle, var(--glut), #3a0d05);
+  color: #fff;
+  animation: beben 0.4s 0.3s;
+}
+.platte.entschaerft .hinten {
+  background: radial-gradient(circle, #6d5a3d, #2e251d);
+  color: var(--gold);
+  animation: none;
+}
+@keyframes beben {
+  0%, 100% { transform: rotateY(180deg) translateX(0); }
+  25% { transform: rotateY(180deg) translateX(-3px); }
+  75% { transform: rotateY(180deg) translateX(3px); }
+}
+
+/* Moduswahl als Schalter */
+.modus {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--fuge);
+  border: 2px solid #4a3f35;
+  border-radius: 999px;
+  padding: 4px;
+}
+.modus button {
+  padding: 0.75rem;
+  font: 700 1.05rem var(--schrift);
+  color: var(--pergament);
+  background: none;
+  border: 0;
+  border-radius: 999px;
+  transition: background 0.25s, color 0.25s, box-shadow 0.25s;
+}
+.modus button.aktiv {
+  color: var(--tinte);
+  background: linear-gradient(#ffd77a, #d99a2b);
+  box-shadow: 0 0 14px rgba(255, 179, 71, 0.6);
+}
+
+/* ============ Overlays ============ */
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 1.5rem;
+  text-align: center;
+  background: rgba(8, 6, 4, 0.88);
+  animation: einblenden 0.4s both;
+}
+@keyframes einblenden { from { opacity: 0; } }
+.ueberschrift {
+  font-size: 1.5rem;
+  font-variant: small-caps;
+  color: var(--feuer);
+  text-shadow: 0 0 12px var(--glut);
+}
+.urteil { font-size: 1.15rem; animation: einblenden 0.4s both; }
+
+/* W20: Ikosaeder-Silhouette per clip-path */
+.w20 {
+  width: 130px;
+  height: 130px;
+  margin: 1.2rem 0;
+  display: grid;
+  place-items: center;
+  font-size: 2.6rem;
+  font-weight: 700;
+  color: var(--tinte);
+  background:
+    linear-gradient(30deg, transparent 49%, rgba(0, 0, 0, 0.25) 50%, transparent 51%),
+    linear-gradient(-30deg, transparent 49%, rgba(0, 0, 0, 0.25) 50%, transparent 51%),
+    linear-gradient(90deg, transparent 49.5%, rgba(0, 0, 0, 0.2) 50%, transparent 50.5%),
+    linear-gradient(160deg, #fff1c9, #d9a441);
+  clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
+  filter: drop-shadow(0 0 20px var(--feuer));
+}
+.w20 span { animation: einblenden 0.3s both; }
+.w20.rollt { animation: rollen 1.4s cubic-bezier(0.2, 0.7, 0.3, 1); }
+@keyframes rollen {
+  0% { transform: translateY(-60vh) rotate(0) scale(0.6); }
+  60% { transform: translateY(0) rotate(900deg) scale(1.1); }
+  75% { transform: translateY(-25px) rotate(1000deg); }
+  100% { transform: translateY(0) rotate(1080deg) scale(1); }
+}
+
+/* ============ Truhe (reines CSS) ============ */
+.truhe {
+  position: relative;
+  width: 160px;
+  height: 120px;
+  margin: 2.5rem 0 1rem;
+  perspective: 500px;
+}
+.korpus {
+  position: absolute;
+  inset: 40px 0 0 0;
+  background:
+    linear-gradient(90deg, transparent 12%, #7a5a20 12% 18%, transparent 18% 82%, #7a5a20 82% 88%, transparent 88%),
+    repeating-linear-gradient(0deg, #6b3f1d 0 14px, #5a3317 14px 16px);
+  border: 4px solid #3a220e;
+  border-radius: 0 0 8px 8px;
+}
+.korpus::after { /* Schloss */
+  content: '';
+  position: absolute;
+  top: -6px; left: 50%;
+  width: 20px; height: 24px;
+  transform: translateX(-50%);
+  background: var(--gold);
+  border-radius: 3px 3px 8px 8px;
+  box-shadow: inset 0 -6px 0 #b07d1a;
+}
+.deckel {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 48px;
+  z-index: 2;
+  background: repeating-linear-gradient(90deg, #7a4a22 0 26px, #5a3317 26px 28px);
+  border: 4px solid #3a220e;
+  border-radius: 80px 80px 4px 4px / 40px 40px 4px 4px;
+  transform-origin: 50% 100%;
+  transition: transform 0.9s cubic-bezier(0.3, 1.5, 0.5, 1);
+  animation: ruetteln 0.25s 3 0.2s;
+}
+@keyframes ruetteln {
+  50% { transform: rotate(-3deg) translateY(-4px); }
+}
+.truhe.offen .deckel { transform: rotateX(115deg) translateY(-6px); }
+.glanz {
+  position: absolute;
+  left: 50%; top: 40px;
+  width: 10px; height: 10px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--gold);
+  opacity: 0;
+}
+.truhe.offen .glanz { animation: strahlen 1.2s 0.3s forwards; }
+@keyframes strahlen {
+  to { opacity: 1; box-shadow: 0 0 60px 40px rgba(242, 193, 78, 0.6), 0 0 120px 90px rgba(255, 179, 71, 0.25); }
+}
+
+/* Schatz */
+.schatz { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
+.schatz img {
+  max-width: min(80vw, 300px);
+  border-radius: 8px;
+  border: 3px solid var(--gold);
+  box-shadow: 0 0 30px rgba(242, 193, 78, 0.5);
+}
+.schatz h2 { font-size: 1.6rem; color: var(--gold); margin-top: 0.4rem; }
+.schatz-enter-active { transition: opacity 0.8s 0.4s, transform 0.8s 0.4s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.schatz-enter-from { opacity: 0; transform: translateY(30px) scale(0.8); }
+
+/* Ersatzbild, falls kein Foto liegt: ein Drucker aus CSS */
+.drucker {
+  position: relative;
+  width: 170px; height: 170px;
+  background: linear-gradient(#1c1c1c, #2c2c2c);
+  border: 6px solid #444;
+  border-radius: 10px;
+  box-shadow: inset 0 0 0 10px #111, 0 0 30px rgba(242, 193, 78, 0.5);
+  overflow: hidden;
+}
+.drucker .kopf {
+  position: absolute;
+  top: 34px; left: 20px;
+  width: 36px; height: 30px;
+  background: #ddd;
+  border-radius: 4px;
+  animation: drucken 2s ease-in-out infinite alternate;
+}
+.drucker .kopf::after {
+  content: '';
+  position: absolute;
+  bottom: -8px; left: 50%;
+  border: 6px solid transparent;
+  border-top-color: var(--glut);
+  transform: translateX(-50%);
+}
+.drucker .bett {
+  position: absolute;
+  bottom: 22px; left: 16px; right: 16px;
+  height: 8px;
+  background: #888;
+}
+.drucker .bett::before { /* wachsendes Druckteil */
+  content: '';
+  position: absolute;
+  bottom: 8px; left: 50%;
+  width: 40px;
+  transform: translateX(-50%);
+  background: var(--gold);
+  animation: wachsen 6s linear infinite;
+}
+@keyframes drucken { to { left: 110px; } }
+@keyframes wachsen { from { height: 0; } to { height: 60px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "gruft-des-schmieds",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "host": "vite build && vite preview --host --port 8080 --strictPort",
+    "qr": "node scripts/qr.js"
+  },
+  "dependencies": {
+    "vue": "^3.5.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.0",
+    "vite": "^6.0.0",
+    "qrcode": "^1.5.4"
+  }
+}
