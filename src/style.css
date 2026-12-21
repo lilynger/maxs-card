@@ -156,6 +156,10 @@ html, body {
   border: 0;
   background: none;
   cursor: pointer;
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
   transform-style: preserve-3d;
   transition: transform 0.45s cubic-bezier(0.3, 1.4, 0.5, 1);
   animation: auftauchen 0.5s var(--verz) backwards;
@@ -225,30 +229,6 @@ html, body {
   75% { transform: rotateY(180deg) translateX(3px); }
 }
 
-/* Moduswahl als Schalter */
-.modus {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  background: var(--fuge);
-  border: 2px solid #4a3f35;
-  border-radius: 999px;
-  padding: 4px;
-}
-.modus button {
-  padding: 0.75rem;
-  font: 700 1.05rem var(--schrift);
-  color: var(--pergament);
-  background: none;
-  border: 0;
-  border-radius: 999px;
-  transition: background 0.25s, color 0.25s, box-shadow 0.25s;
-}
-.modus button.aktiv {
-  color: var(--tinte);
-  background: linear-gradient(#ffd77a, #d99a2b);
-  box-shadow: 0 0 14px rgba(255, 179, 71, 0.6);
-}
-
 /* ============ Overlays ============ */
 .overlay {
   position: fixed;
@@ -273,32 +253,34 @@ html, body {
 }
 .urteil { font-size: 1.15rem; animation: einblenden 0.4s both; }
 
-/* W20: Ikosaeder-Silhouette per clip-path */
+/* W20: echtes Ikosaeder (SVG, siehe W20.vue), der Würfel ist der Knopf */
 .w20 {
-  width: 130px;
-  height: 130px;
-  margin: 1.2rem 0;
-  display: grid;
-  place-items: center;
-  font-size: 2.6rem;
-  font-weight: 700;
-  color: var(--tinte);
-  background:
-    linear-gradient(30deg, transparent 49%, rgba(0, 0, 0, 0.25) 50%, transparent 51%),
-    linear-gradient(-30deg, transparent 49%, rgba(0, 0, 0, 0.25) 50%, transparent 51%),
-    linear-gradient(90deg, transparent 49.5%, rgba(0, 0, 0, 0.2) 50%, transparent 50.5%),
-    linear-gradient(160deg, #fff1c9, #d9a441);
-  clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%);
-  filter: drop-shadow(0 0 20px var(--feuer));
+  width: 200px;
+  height: 200px;
+  margin: 1rem 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  filter: drop-shadow(0 0 18px var(--feuer));
+  transition: filter 0.3s, transform 0.15s;
 }
-.w20 span { animation: einblenden 0.3s both; }
-.w20.rollt { animation: rollen 1.4s cubic-bezier(0.2, 0.7, 0.3, 1); }
-@keyframes rollen {
-  0% { transform: translateY(-60vh) rotate(0) scale(0.6); }
-  60% { transform: translateY(0) rotate(900deg) scale(1.1); }
-  75% { transform: translateY(-25px) rotate(1000deg); }
-  100% { transform: translateY(0) rotate(1080deg) scale(1); }
+.w20:disabled { cursor: default; }
+.w20.bereit { animation: lockruf 1.6s ease-in-out infinite; }
+.w20.bereit:active { transform: scale(0.94); }
+.w20.liegt { filter: drop-shadow(0 0 28px var(--gold)); }
+.w20 svg { width: 100%; height: 100%; overflow: visible; }
+.w20 text {
+  font: 700 13px var(--schrift);
+  fill: var(--tinte);
+  pointer-events: none;
 }
+.w20 text.ergebnis { fill: #7a1a0a; }
+@keyframes lockruf {
+  50% { filter: drop-shadow(0 0 30px var(--feuer)); }
+}
+.hinweis { font-size: 1.05rem; opacity: 0.85; animation: einblenden 0.4s both; }
 
 /* ============ Truhe (reines CSS) ============ */
 .truhe {
