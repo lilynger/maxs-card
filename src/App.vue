@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue'
 import { LEVEL, SCHATZ, ZUFALL, FALLEN_ANZAHL } from './config.js'
 import { neuesLevel } from './generator.js'
+import W20 from './W20.vue'
 
 const N = LEVEL.length
 const FALLEN = ZUFALL ? FALLEN_ANZAHL : LEVEL.join('').split('').filter((c) => c === 'X').length
@@ -28,7 +29,7 @@ const felder = ref([])
 const modus = ref('fackel') // 'fackel' | 'schild'
 const zustand = ref('intro') // intro | spiel | wurf | tot | sieg
 const rettungswurfFrei = ref(true)
-const wurf = ref(null) // { zahl, rollt, ok }
+const wurf = ref(null) // { zahl, gelandet, ok, verbraucht }
 const truheOffen = ref(false)
 const bildFehlt = ref(false)
 
@@ -68,17 +69,29 @@ function tippen(f) {
   if (geloest.value) sieg()
 }
 
+let falle = null
+
 function falleAusgeloest(f) {
   f.offen = true
+  falle = f
   zustand.value = 'wurf'
+  // Erst wenn der Würfel angetippt wird, fällt die Zahl
+  wurf.value = { zahl: null, gelandet: false, ok: false, verbraucht: !rettungswurfFrei.value }
+}
+
+function wuerfeln() {
   const zahl = 1 + Math.floor(Math.random() * 20)
-  const ok = rettungswurfFrei.value && zahl >= 10
-  wurf.value = { zahl, rollt: true, ok, verbraucht: !rettungswurfFrei.value }
-  setTimeout(() => (wurf.value.rollt = false), 1400)
+  wurf.value.zahl = zahl
+  wurf.value.ok = rettungswurfFrei.value && zahl >= 10
+}
+
+function gelandet() {
+  wurf.value.gelandet = true
+  const ok = wurf.value.ok
   setTimeout(() => {
     if (ok) {
       rettungswurfFrei.value = false
-      f.entschaerft = true
+      falle.entschaerft = true
       wurf.value = null
       zustand.value = 'spiel'
       if (geloest.value) sieg()
@@ -87,7 +100,7 @@ function falleAusgeloest(f) {
       wurf.value = null
       zustand.value = 'tot'
     }
-  }, 3000)
+  }, 1800)
 }
 
 function sieg() {
@@ -149,10 +162,9 @@ function sieg() {
     <!-- Würfelwurf -->
     <div v-if="wurf" class="overlay">
       <p class="ueberschrift">Eine Falle! Rettungswurf!</p>
-      <div class="w20" :class="{ rollt: wurf.rollt }">
-        <span>{{ wurf.rollt ? '' : wurf.zahl }}</span>
-      </div>
-      <p v-if="!wurf.rollt" class="urteil">
+      <W20 :zahl="wurf.zahl" @geworfen="wuerfeln" @gelandet="gelandet" />
+      <p v-if="!wurf.zahl" class="hinweis">Tippe auf den Würfel, um zu werfen!</p>
+      <p v-if="wurf.gelandet" class="urteil">
         <template v-if="wurf.verbraucht">Dein Glück ist aufgebraucht …</template>
         <template v-else-if="wurf.ok">Gerade noch ausgewichen! Die Falle ist entschärft.</template>
         <template v-else>Zu niedrig …</template>
