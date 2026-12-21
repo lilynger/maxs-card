@@ -23,15 +23,8 @@ Löser spielt es vorher durch und nimmt es nur, wenn es sich vom Eingang
 
 1. Node.js installieren (https://nodejs.org, LTS-Version).
 2. Im Terminal in diesen Ordner wechseln und `npm install` ausführen.
-3. **Feste IP für den Mac:** Im Router (z. B. FRITZ!Box: Heimnetz → Netzwerk →
-   Gerät bearbeiten → „Diesem Netzwerkgerät immer die gleiche IPv4-Adresse
-   zuweisen") eine feste Adresse vergeben. Die aktuelle IP zeigt
-   `ipconfig getifaddr en0`.
-4. **QR-Code erzeugen** (Beispiel-IP ersetzen):
-   ```
-   npm run qr -- http://192.168.1.50:8080
-   ```
-   Die SVG ist schwarz-weiß und lässt sich verlustfrei auf die Karte setzen.
+3. Die IP des Macs zeigt `ipconfig getifaddr en0`. Das Spiel ist dann unter
+   `http://<IP>:8080` erreichbar.
 
 ## Am Weihnachtstag
 
@@ -43,7 +36,7 @@ caffeinate -d         # in einem zweiten Terminalfenster: Mac bleibt wach
 - Beim ersten Start fragt macOS, ob `node` eingehende Verbindungen annehmen
   darf: **Erlauben**.
 - Max' Handy muss im selben WLAN sein (nicht im Gastnetz, das isoliert Geräte).
-- Vorher mit einem anderen Handy den QR-Code testen.
+- Vorher mit einem anderen Handy testen.
 
 ## Zum Testen während der Entwicklung
 
@@ -63,8 +56,3 @@ Danach unter Settings → Environments → `github-pages` den Branch `develop` b
 „Deployment branches“ erlauben.
 (Bei einem privaten Repository geht Pages nur mit GitHub Pro; sonst das
 Repository auf „Public“ stellen.)
-
-QR-Code dafür:
-```
-npm run qr -- https://lilynger.github.io/maxs-card/
-```
