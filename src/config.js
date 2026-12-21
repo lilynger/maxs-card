@@ -1,6 +1,6 @@
 // Hier anpassen, falls nötig.
 export const SCHATZ = {
-  bild: import.meta.env.BASE_URL + 'p2s.jpg', // eigenes Foto in public/p2s.jpg legen
+  bild: import.meta.env.BASE_URL + 'p2s.jpg', // Foto liegt in public/p2s.jpg
   anleitung: 'https://wiki.bambulab.com/en/p2s',
   gruss: 'Frohe Weihnachten, Max!',
 }
