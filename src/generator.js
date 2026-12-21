@@ -136,23 +136,32 @@ export function istLoesbar(level) {
 }
 
 // Erzeugt ein neues, ohne Raten lösbares Level.
-// Der Eingang (die zuerst angetippte Platte) und seine Nachbarn bleiben frei,
-// damit sich beim ersten Tipp eine Fläche öffnet.
-export function neuesLevel(N = 7, anzahl = 10, start = (N - 1) * N + Math.floor(N / 2), versuche = 5000) {
-  const frei = new Set([start, ...nachbarnVon(start, N)])
-  const kandidaten = [...Array(N * N).keys()].filter((i) => !frei.has(i))
+// tipp: die zuerst angetippte Platte.
+// falleAmTipp = false: tipp ist der Eingang; er und seine Nachbarn bleiben frei,
+//   damit sich beim ersten Tipp eine Fläche öffnet.
+// falleAmTipp = true: unter tipp liegt eine Falle. Der Eingang (mit freier Fläche)
+//   liegt dann zwei Platten daneben und öffnet sich nach überstandenem Rettungswurf.
+// Rückgabe: { level, eingang } oder null.
+export function neuesLevel(N = 7, anzahl = 10, tipp = (N - 1) * N + Math.floor(N / 2), falleAmTipp = false, versuche = 5000) {
+  const r0 = Math.floor(tipp / N), c0 = tipp % N
+  const zweiWeiter = [...Array(N * N).keys()].filter(
+    (i) => Math.max(Math.abs(Math.floor(i / N) - r0), Math.abs((i % N) - c0)) === 2,
+  )
 
   for (let v = 0; v < versuche; v++) {
-    const k = kandidaten.slice()
-    for (let i = k.length - 1; i > 0; i--) {
+    const start = falleAmTipp ? zweiWeiter[Math.floor(Math.random() * zweiWeiter.length)] : tipp
+    const frei = new Set([start, ...nachbarnVon(start, N)])
+    const kandidaten = [...Array(N * N).keys()].filter((i) => !frei.has(i) && i !== tipp)
+    for (let i = kandidaten.length - 1; i > 0; i--) {
       const j = Math.floor(Math.random() * (i + 1))
-      ;[k[i], k[j]] = [k[j], k[i]]
+      ;[kandidaten[i], kandidaten[j]] = [kandidaten[j], kandidaten[i]]
     }
-    const fallen = new Set(k.slice(0, anzahl))
+    const fallen = new Set(kandidaten.slice(0, falleAmTipp ? anzahl - 1 : anzahl))
+    if (falleAmTipp) fallen.add(tipp)
     const flach = [...Array(N * N).keys()].map((i) => (i === start ? 'S' : fallen.has(i) ? 'X' : '.'))
     const level = []
     for (let r = 0; r < N; r++) level.push(flach.slice(r * N, r * N + N).join(''))
-    if (istLoesbar(level)) return level
+    if (istLoesbar(level)) return { level, eingang: start }
   }
   return null // sollte praktisch nie passieren; dann greift das feste Level
 }
