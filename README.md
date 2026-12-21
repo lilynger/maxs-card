@@ -17,7 +17,12 @@ und dem Link zur Bedienungsanleitung.
 
 Bei jedem Start und nach jeder Niederlage wird ein neues Level gewürfelt. Ein
 Löser spielt es vorher durch und nimmt es nur, wenn es sich vom Eingang
-(unten Mitte) aus komplett ohne Raten lösen lässt. Mit `ZUFALL = false` in
+aus komplett ohne Raten lösen lässt. Zu Beginn ist keine Platte aufgedeckt:
+Das Level wird erst beim ersten Tipp gewürfelt, und die angetippte
+Platte ist dann meist der Eingang (mit freier Fläche drumherum). Mit derselben
+Wahrscheinlichkeit wie bei jeder anderen Platte (10 von 49) liegt darunter aber
+eine Falle: Dann kommt sofort der Rettungswurf. Wer ihn schafft, landet auf dem
+Eingang zwei Platten daneben, und ab dort ist das Level ohne Raten lösbar. Mit `ZUFALL = false` in
 `src/config.js` gilt stattdessen immer das feste, von Hand gebaute Level.
 
 ## Einmalig einrichten (Mac)

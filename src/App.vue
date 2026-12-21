@@ -17,15 +17,23 @@ function nachbarn(i) {
   return out
 }
 
-function neuesFeld() {
-  const level = (ZUFALL && neuesLevel(N, FALLEN)) || LEVEL
-  const flach = level.join('').split('')
-  const felder = flach.map((ch, i) => ({ i, falle: ch === 'X', offen: false, markiert: false, entschaerft: false, zahl: 0 }))
-  felder.forEach((f) => (f.zahl = nachbarn(f.i).filter((j) => felder[j].falle).length))
-  return { felder, start: flach.indexOf('S') }
+// Legt die Fallen erst beim ersten Tipp (Aufdecken) fest. Meist ist die angetippte
+// Platte der sichere Eingang. Mit der Wahrscheinlichkeit einer beliebigen Platte
+// (Fallen / Platten) liegt aber eine Falle darunter: Dann kommt der Rettungswurf,
+// und wer ihn schafft, landet auf dem Eingang daneben.
+function fallenLegen(tipp) {
+  const falleAmTipp = ZUFALL && Math.random() < FALLEN / (N * N)
+  const neu = ZUFALL && neuesLevel(N, FALLEN, tipp, falleAmTipp)
+  const flach = (neu ? neu.level : LEVEL).join('').split('')
+  ausweichen = neu && neu.eingang !== tipp ? neu.eingang : null
+  felder.value.forEach((f) => (f.falle = flach[f.i] === 'X'))
+  felder.value.forEach((f) => (f.zahl = nachbarn(f.i).filter((j) => felder.value[j].falle).length))
+  gelegt.value = true
 }
 
 const felder = ref([])
+const gelegt = ref(false) // Fallen schon verteilt?
+let ausweichen = null // Eingang, falls die erste Platte eine Falle war
 const zustand = ref('intro') // intro | spiel | wurf | tot | sieg
 const rettungswurfFrei = ref(true)
 const wurf = ref(null) // { zahl, gelandet, ok, verbraucht }
@@ -33,13 +41,13 @@ const truheOffen = ref(false)
 const bildFehlt = ref(false)
 
 function starten() {
-  const { felder: f, start } = neuesFeld()
-  felder.value = f
+  felder.value = Array.from({ length: N * N }, (_, i) => ({ i, falle: false, offen: false, markiert: false, entschaerft: false, zahl: 0 }))
+  gelegt.value = false
+  ausweichen = null
   rettungswurfFrei.value = true
   wurf.value = null
   truheOffen.value = false
   zustand.value = 'spiel'
-  aufdecken(start)
 }
 
 function aufdecken(i) {
@@ -97,6 +105,7 @@ function schildUmschalten(f) {
 
 function tippen(f) {
   if (!spielbar(f) || f.markiert) return
+  if (!gelegt.value) fallenLegen(f.i)
   if (f.falle) return falleAusgeloest(f)
   aufdecken(f.i)
   if (geloest.value) sieg()
@@ -125,6 +134,8 @@ function gelandet() {
     if (ok) {
       rettungswurfFrei.value = false
       falle.entschaerft = true
+      if (ausweichen !== null) aufdecken(ausweichen)
+      ausweichen = null
       wurf.value = null
       zustand.value = 'spiel'
       if (geloest.value) sieg()
