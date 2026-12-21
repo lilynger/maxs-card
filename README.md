@@ -8,13 +8,16 @@ und dem Link zur Bedienungsanleitung.
 
 | Datei | Inhalt |
 |---|---|
-| `src/config.js` | Level, Gruß, Link zur Anleitung, Bildpfad |
+| `src/config.js` | Zufall an/aus, Anzahl Fallen, festes Level, Gruß, Link zur Anleitung, Bildpfad |
+| `src/generator.js` | Erzeugt zufällige Level und prüft mit einem Löser, dass sie ohne Raten lösbar sind |
 | `src/App.vue` | Spielzustand (Aufdecken, Markieren, W20-Wurf, Sieg) |
 | `src/style.css` | Fast alles Sichtbare: Mauerwerk, Fackellicht, Plattenflip, W20, Truhe, Ersatz-Drucker |
 | `public/p2s.jpg` | **Leg hier ein Foto des P2S ab.** Fehlt es, erscheint ein animierter CSS-Drucker. |
 
-Das Level ist von Hand festgelegt und mit einem Solver geprüft: Es lässt sich
-vom Eingang (unten Mitte) aus komplett ohne Raten lösen.
+Bei jedem Start und nach jeder Niederlage wird ein neues Level gewürfelt. Ein
+Löser spielt es vorher durch und nimmt es nur, wenn es sich vom Eingang
+(unten Mitte) aus komplett ohne Raten lösen lässt. Mit `ZUFALL = false` in
+`src/config.js` gilt stattdessen immer das feste, von Hand gebaute Level.
 
 ## Einmalig einrichten (Mac)
 

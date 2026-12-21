@@ -5,7 +5,13 @@ export const SCHATZ = {
   gruss: 'Frohe Weihnachten, Max!',
 }
 
-// Handgebautes Level: 7x7, 10 Fallen, ohne Raten lösbar (geprüft).
+// true: Bei jedem Start (und nach jeder Niederlage) wird ein neues, zufälliges
+// Level erzeugt, das garantiert ohne Raten lösbar ist (siehe generator.js).
+// false: immer das feste Level unten.
+export const ZUFALL = true
+export const FALLEN_ANZAHL = 10
+
+// Festes Level: 7x7, 10 Fallen, ohne Raten lösbar (geprüft).
 // X = Falle, . = sicher, S = Eingang (startet aufgedeckt)
 export const LEVEL = [
   '..X....',

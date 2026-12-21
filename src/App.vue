@@ -1,9 +1,10 @@
 <script setup>
 import { ref, computed } from 'vue'
-import { LEVEL, SCHATZ } from './config.js'
+import { LEVEL, SCHATZ, ZUFALL, FALLEN_ANZAHL } from './config.js'
+import { neuesLevel } from './generator.js'
 
 const N = LEVEL.length
-const FALLEN = LEVEL.join('').split('').filter((c) => c === 'X').length
+const FALLEN = ZUFALL ? FALLEN_ANZAHL : LEVEL.join('').split('').filter((c) => c === 'X').length
 
 function nachbarn(i) {
   const r = Math.floor(i / N), c = i % N, out = []
@@ -16,7 +17,8 @@ function nachbarn(i) {
 }
 
 function neuesFeld() {
-  const flach = LEVEL.join('').split('')
+  const level = (ZUFALL && neuesLevel(N, FALLEN)) || LEVEL
+  const flach = level.join('').split('')
   const felder = flach.map((ch, i) => ({ i, falle: ch === 'X', offen: false, markiert: false, entschaerft: false, zahl: 0 }))
   felder.forEach((f) => (f.zahl = nachbarn(f.i).filter((j) => felder[j].falle).length))
   return { felder, start: flach.indexOf('S') }
