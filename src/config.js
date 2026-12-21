@@ -2,7 +2,7 @@
 export const SCHATZ = {
   bild: import.meta.env.BASE_URL + 'p2s.jpg', // Foto liegt in public/p2s.jpg
   anleitung: 'https://wiki.bambulab.com/en/p2s',
-  gruss: 'Frohe Weihnachten, Max!',
+  gruss: 'Merry Christmas, Max!',
 }
 
 // true: Bei jedem Start (und nach jeder Niederlage) wird ein neues, zufälliges
