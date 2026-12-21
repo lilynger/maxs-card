@@ -286,7 +286,6 @@ function wahrnehmungStarten() {
 
     <!-- Sieg -->
     <div v-if="phase === 'truhe' || phase === 'schatz'" class="overlay sieg">
-      <p class="ueberschrift">Die Gruft ist bezwungen!</p>
       <button class="truhe" :class="{ offen: truheOffen }" :disabled="truheOffen" aria-label="Truhe öffnen" @click="truheOeffnen">
         <span class="deckel"></span>
         <span class="korpus"></span>
