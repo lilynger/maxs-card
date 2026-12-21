@@ -2,6 +2,7 @@
 import { ref, computed } from 'vue'
 import { LEVEL, SCHATZ, ZUFALL, FALLEN_ANZAHL } from './config.js'
 import { neuesLevel } from './generator.js'
+import W20 from './W20.vue'
 
 const N = LEVEL.length
 const FALLEN = ZUFALL ? FALLEN_ANZAHL : LEVEL.join('').split('').filter((c) => c === 'X').length
@@ -16,34 +17,40 @@ function nachbarn(i) {
   return out
 }
 
-function neuesFeld() {
-  const level = (ZUFALL && neuesLevel(N, FALLEN)) || LEVEL
-  const flach = level.join('').split('')
-  const felder = flach.map((ch, i) => ({ i, falle: ch === 'X', offen: false, markiert: false, entschaerft: false, zahl: 0 }))
-  felder.forEach((f) => (f.zahl = nachbarn(f.i).filter((j) => felder[j].falle).length))
-  return { felder, start: flach.indexOf('S') }
+// Legt die Fallen erst beim ersten Tipp (Aufdecken) fest. Meist ist die angetippte
+// Platte der sichere Eingang. Mit der Wahrscheinlichkeit einer beliebigen Platte
+// (Fallen / Platten) liegt aber eine Falle darunter: Dann kommt der Rettungswurf,
+// und wer ihn schafft, landet auf dem Eingang daneben.
+function fallenLegen(tipp) {
+  const falleAmTipp = ZUFALL && Math.random() < FALLEN / (N * N)
+  const neu = ZUFALL && neuesLevel(N, FALLEN, tipp, falleAmTipp)
+  const flach = (neu ? neu.level : LEVEL).join('').split('')
+  ausweichen = neu && neu.eingang !== tipp ? neu.eingang : null
+  felder.value.forEach((f) => (f.falle = flach[f.i] === 'X'))
+  felder.value.forEach((f) => (f.zahl = nachbarn(f.i).filter((j) => felder.value[j].falle).length))
+  gelegt.value = true
 }
 
 const felder = ref([])
-const modus = ref('fackel') // 'fackel' | 'schild'
+const gelegt = ref(false) // Fallen schon verteilt?
+let ausweichen = null // Eingang, falls die erste Platte eine Falle war
 const zustand = ref('intro') // intro | spiel | wurf | tot | sieg
 const rettungswurfFrei = ref(true)
-const wurf = ref(null) // { art, zahl, anzeige, rollt, ok, verbraucht }
+const wurf = ref(null) // { art, zahl, gelandet, ok, verbraucht }
 const phase = ref(null) // nach dem Lösen: aufloesen | tuer | dunkel | wahrnehmung | schatz
 const WAHRNEHMUNG_SG = 12 // Schwierigkeit des Wahrnehmungswurfs
 const truheOffen = ref(false)
 const bildFehlt = ref(false)
 
 function starten() {
-  const { felder: f, start } = neuesFeld()
-  felder.value = f
+  felder.value = Array.from({ length: N * N }, (_, i) => ({ i, falle: false, offen: false, markiert: false, entschaerft: false, zahl: 0 }))
+  gelegt.value = false
+  ausweichen = null
   rettungswurfFrei.value = true
   wurf.value = null
   truheOffen.value = false
   phase.value = null
-  modus.value = 'fackel'
   zustand.value = 'spiel'
-  aufdecken(start)
 }
 
 function aufdecken(i) {
@@ -59,51 +66,93 @@ function aufdecken(i) {
 const markierte = computed(() => felder.value.filter((f) => f.markiert || f.entschaerft).length)
 const geloest = computed(() => felder.value.length && felder.value.every((f) => f.falle || f.offen))
 
+// Kurz tippen = aufdecken, lange drücken = Schild setzen/entfernen
+const LANG_MS = 450
+let druck = null // { f, x, y, timer, lang }
+
+function spielbar(f) {
+  return zustand.value === 'spiel' && !f.offen && !f.entschaerft
+}
+
+function druckStart(f, e) {
+  if (!spielbar(f) || (e.pointerType === 'mouse' && e.button !== 0)) return
+  druckAbbruch()
+  druck = { f, x: e.clientX, y: e.clientY, lang: false }
+  druck.timer = setTimeout(() => {
+    druck.lang = true
+    schildUmschalten(f)
+  }, LANG_MS)
+}
+
+function druckBewegt(e) {
+  if (druck && !druck.lang && Math.hypot(e.clientX - druck.x, e.clientY - druck.y) > 12) druckAbbruch()
+}
+
+function druckEnde(f) {
+  if (!druck || druck.f !== f) return
+  const lang = druck.lang
+  druckAbbruch()
+  if (!lang) tippen(f)
+}
+
+function druckAbbruch() {
+  if (druck) clearTimeout(druck.timer)
+  druck = null
+}
+
+function schildUmschalten(f) {
+  if (!spielbar(f)) return
+  f.markiert = !f.markiert
+  navigator.vibrate?.(30)
+}
+
 function tippen(f) {
-  if (zustand.value !== 'spiel' || f.offen || f.entschaerft) return
-  if (modus.value === 'schild') {
-    f.markiert = !f.markiert
-    return
-  }
-  if (f.markiert) return
+  if (!spielbar(f) || f.markiert) return
+  if (!gelegt.value) fallenLegen(f.i)
   if (f.falle) return falleAusgeloest(f)
   aufdecken(f.i)
   if (geloest.value) sieg()
 }
 
-// W20 werfen: zeigt beim Rollen alle Zahlen 1–20 in zufälliger Reihenfolge,
-// immer langsamer werdend, und landet dann auf `zahl`. Gibt die Dauer in ms zurück.
-function wuerfeln(zahl, extra) {
-  const folge = Array.from({ length: 20 }, (_, k) => k + 1)
-  for (let k = folge.length - 1; k > 0; k--) {
-    const j = Math.floor(Math.random() * (k + 1))
-    ;[folge[k], folge[j]] = [folge[j], folge[k]]
-  }
-  const w = { zahl, anzeige: folge[0], rollt: true, ...extra }
-  wurf.value = w
-  let t = 0
-  folge.forEach((n, k) => {
-    t += 40 + k * 3.5
-    setTimeout(() => (w.anzeige = n), t)
-  })
-  t += 120
-  setTimeout(() => {
-    w.anzeige = zahl
-    w.rollt = false
-  }, t)
-  return t
-}
+let falle = null
 
 function falleAusgeloest(f) {
   f.offen = true
+  falle = f
   zustand.value = 'wurf'
+  // Erst wenn der Würfel angetippt wird, fällt die Zahl
+  wurf.value = { art: 'rettung', zahl: null, gelandet: false, ok: false, verbraucht: !rettungswurfFrei.value }
+}
+
+function wuerfeln() {
+  if (wurf.value.art === 'wahrnehmung') {
+    // Der Wahrnehmungswurf gelingt immer: Ergebnis liegt zwischen SG und 20.
+    wurf.value.zahl = WAHRNEHMUNG_SG + Math.floor(Math.random() * (21 - WAHRNEHMUNG_SG))
+    wurf.value.ok = true
+    return
+  }
   const zahl = 1 + Math.floor(Math.random() * 20)
-  const ok = rettungswurfFrei.value && zahl >= 10
-  const dauer = wuerfeln(zahl, { art: 'rettung', ok, verbraucht: !rettungswurfFrei.value })
+  wurf.value.zahl = zahl
+  wurf.value.ok = rettungswurfFrei.value && zahl >= 10
+}
+
+function gelandet() {
+  wurf.value.gelandet = true
+  if (wurf.value.art === 'wahrnehmung') {
+    setTimeout(() => {
+      wurf.value = null
+      phase.value = 'schatz'
+      setTimeout(() => (truheOffen.value = true), 900)
+    }, 2400)
+    return
+  }
+  const ok = wurf.value.ok
   setTimeout(() => {
     if (ok) {
       rettungswurfFrei.value = false
-      f.entschaerft = true
+      falle.entschaerft = true
+      if (ausweichen !== null) aufdecken(ausweichen)
+      ausweichen = null
       wurf.value = null
       zustand.value = 'spiel'
       if (geloest.value) sieg()
@@ -112,7 +161,7 @@ function falleAusgeloest(f) {
       wurf.value = null
       zustand.value = 'tot'
     }
-  }, dauer + 1600)
+  }, 1800)
 }
 
 // Sieg: Platten zerfallen, eine Tür erscheint und öffnet sich in die Dunkelheit.
@@ -123,17 +172,11 @@ function sieg() {
   setTimeout(() => (phase.value = 'dunkel'), 1900 + 2700)
 }
 
-// Der Wahrnehmungswurf gelingt immer: Ergebnis liegt zwischen SG und 20.
-function wahrnehmungWuerfeln() {
+// Öffnet den Wahrnehmungswurf: derselbe W20 wie beim Rettungswurf, antippen zum Werfen.
+function wahrnehmungStarten() {
   if (phase.value !== 'dunkel') return
   phase.value = 'wahrnehmung'
-  const zahl = WAHRNEHMUNG_SG + Math.floor(Math.random() * (21 - WAHRNEHMUNG_SG))
-  const dauer = wuerfeln(zahl, { art: 'wahrnehmung', ok: true })
-  setTimeout(() => {
-    wurf.value = null
-    phase.value = 'schatz'
-    setTimeout(() => (truheOffen.value = true), 900)
-  }, dauer + 2400)
+  wurf.value = { art: 'wahrnehmung', zahl: null, gelandet: false, ok: false, verbraucht: false }
 }
 </script>
 
@@ -147,8 +190,8 @@ function wahrnehmungWuerfeln() {
       <p>Tief unter dem Berg ruht die Werkstatt eines Meisterschmieds. Seine Truhe birgt eine Maschine, die Dinge aus dem Nichts erschafft.</p>
       <p>Doch {{ FALLEN }} Fallen und Mimics lauern unter den Platten.</p>
       <ul>
-        <li><b>🔥 Fackel:</b> Platte aufdecken. Die Rune zeigt, wie viele Gefahren sie berühren.</li>
-        <li><b>🛡 Schild:</b> Eine vermutete Falle markieren.</li>
+        <li><b>🔥 Kurz tippen:</b> Platte aufdecken. Die Rune zeigt, wie viele Gefahren sie berühren.</li>
+        <li><b>🛡 Lange drücken:</b> Schild auf eine vermutete Falle setzen (oder wieder entfernen).</li>
         <li>Trittst du in eine Falle, würfelst du einen W20. Ab 10 überlebst du, aber nur ein einziges Mal.</li>
       </ul>
       <p class="tipp">Kein Raten nötig. Nur Verstand, Abenteurer.</p>
@@ -168,7 +211,14 @@ function wahrnehmungWuerfeln() {
           class="platte"
           :class="{ offen: f.offen, markiert: f.markiert, falle: f.falle && f.offen, entschaerft: f.entschaerft, ['z' + f.zahl]: true }"
           :style="{ '--verz': (f.i % N + Math.floor(f.i / N)) * 30 + 'ms' }"
-          @click="tippen(f)"
+          @pointerdown="druckStart(f, $event)"
+          @pointermove="druckBewegt"
+          @pointerup="druckEnde(f)"
+          @pointercancel="druckAbbruch"
+          @pointerleave="druckAbbruch"
+          @contextmenu.prevent="e => e.pointerType !== 'touch' && !druck && schildUmschalten(f)"
+          @keydown.enter.prevent="tippen(f)"
+          @keydown.space.prevent="schildUmschalten(f)"
           :aria-label="f.offen ? (f.falle ? 'Falle' : f.zahl + ' Gefahren') : 'verdeckte Platte'"
         >
           <span class="vorne"></span>
@@ -189,23 +239,17 @@ function wahrnehmungWuerfeln() {
         <div v-if="phase === 'dunkel'" class="dunkel-text">
           <p>Hinter der Tür liegt nichts als Finsternis.</p>
           <p>Wirf auf <b>Wahrnehmung</b>, um zu erkennen, was dort verborgen liegt.</p>
-          <button class="knopf" @click="wahrnehmungWuerfeln">🎲 Wahrnehmung würfeln</button>
+          <button class="knopf" @click="wahrnehmungStarten">🎲 Wahrnehmung würfeln</button>
         </div>
       </div>
-
-      <nav v-if="zustand === 'spiel'" class="modus">
-        <button :class="{ aktiv: modus === 'fackel' }" @click="modus = 'fackel'">🔥 Fackel</button>
-        <button :class="{ aktiv: modus === 'schild' }" @click="modus = 'schild'">🛡 Schild</button>
-      </nav>
     </section>
 
     <!-- Würfelwurf -->
     <div v-if="wurf" class="overlay">
       <p class="ueberschrift">{{ wurf.art === 'wahrnehmung' ? 'Wurf auf Wahrnehmung!' : 'Eine Falle! Rettungswurf!' }}</p>
-      <div class="w20" :class="{ rollt: wurf.rollt, gelandet: !wurf.rollt }">
-        <span>{{ wurf.anzeige }}</span>
-      </div>
-      <p v-if="!wurf.rollt" class="urteil">
+      <W20 :zahl="wurf.zahl" @geworfen="wuerfeln" @gelandet="gelandet" />
+      <p v-if="!wurf.zahl" class="hinweis">Tippe auf den Würfel, um zu werfen!</p>
+      <p v-if="wurf.gelandet" class="urteil">
         <template v-if="wurf.art === 'wahrnehmung'">Erfolg! Deine Augen gewöhnen sich an die Dunkelheit … dort schimmert etwas Goldenes.</template>
         <template v-else-if="wurf.verbraucht">Dein Glück ist aufgebraucht …</template>
         <template v-else-if="wurf.ok">Gerade noch ausgewichen! Die Falle ist entschärft.</template>
