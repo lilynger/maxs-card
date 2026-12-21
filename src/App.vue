@@ -286,24 +286,29 @@ function wahrnehmungStarten() {
 
     <!-- Sieg -->
     <div v-if="phase === 'truhe' || phase === 'schatz'" class="overlay sieg">
-      <button class="truhe" :class="{ offen: truheOffen }" :disabled="truheOffen" aria-label="Truhe öffnen" @click="truheOeffnen">
-        <span class="deckel"></span>
-        <span class="korpus"></span>
-        <span class="glanz"></span>
-      </button>
-      <p v-if="!truheOffen" class="hinweis">Tippe auf die Truhe, um sie zu öffnen!</p>
-      <transition name="schatz">
-        <div v-if="truheOffen" class="schatz">
-          <img v-if="!bildFehlt" :src="SCHATZ.bild" alt="Bambu Lab P2S 3D-Drucker" @error="bildFehlt = true" />
-          <div v-else class="drucker" aria-label="3D-Drucker">
+      <!-- Bühne: feste Größe, damit die Truhe beim Öffnen an ihrem Platz bleibt -->
+      <div class="buehne" :class="{ offen: truheOffen }">
+        <div class="aufzug">
+          <img v-if="!bildFehlt" class="druckerbild" :src="SCHATZ.bild" alt="Bambu Lab P2S 3D-Drucker" @error="bildFehlt = true" />
+          <div v-else class="drucker druckerbild" aria-label="3D-Drucker">
             <div class="kopf"></div>
             <div class="bett"></div>
           </div>
+        </div>
+        <button class="truhe" :class="{ offen: truheOffen }" :disabled="truheOffen" aria-label="Truhe öffnen" @click="truheOeffnen">
+          <span class="deckel"></span>
+          <span class="korpus"></span>
+          <span class="glanz"></span>
+        </button>
+      </div>
+      <div class="unten">
+        <p v-if="!truheOffen" class="hinweis">Tippe auf die Truhe, um sie zu öffnen!</p>
+        <div class="schatz" :class="{ sichtbar: truheOffen }" :aria-hidden="!truheOffen">
           <h2>{{ SCHATZ.gruss }}</h2>
           <p>Dein Schatz: ein <b>Bambu Lab P2S</b> 3D-Drucker.</p>
-          <a class="knopf" :href="SCHATZ.anleitung" target="_blank" rel="noopener">📜 Zur Bedienungsanleitung</a>
+          <a class="knopf" :href="SCHATZ.anleitung" target="_blank" rel="noopener" :tabindex="truheOffen ? 0 : -1">📜 Zur Bedienungsanleitung</a>
         </div>
-      </transition>
+      </div>
     </div>
   </main>
 </template>
