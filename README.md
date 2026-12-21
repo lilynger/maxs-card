@@ -10,7 +10,7 @@ und dem Link zur Bedienungsanleitung.
 |---|---|
 | `src/config.js` | Zufall an/aus, Anzahl Fallen, festes Level, Gruß, Link zur Anleitung, Bildpfad |
 | `src/generator.js` | Erzeugt zufällige Level und prüft mit einem Löser, dass sie ohne Raten lösbar sind |
-| `src/App.vue` | Spielzustand (Aufdecken, Markieren, W20-Wurf, Sieg) |
+| `src/App.vue` | Spielzustand (Aufdecken, Markieren, W20-Würfe, Sieg mit Tür und Wahrnehmungswurf) |
 | `src/W20.vue` | Der 3D-W20 (Ikosaeder als SVG): antippen zum Werfen, rollt und bleibt auf der gewürfelten Zahl liegen |
 | `src/style.css` | Fast alles Sichtbare: Mauerwerk, Fackellicht, Plattenflip, W20, Truhe, Ersatz-Drucker |
 | `public/p2s.jpg` | **Leg hier ein Foto des P2S ab.** Fehlt es, erscheint ein animierter CSS-Drucker. |
