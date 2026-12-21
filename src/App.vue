@@ -205,7 +205,7 @@ function wahrnehmungStarten() {
     <!-- Intro -->
     <section v-if="zustand === 'intro'" class="schriftrolle">
       <h1>The Smith's Crypt</h1>
-      <p>Deep beneath the mountain lies the workshop of a master smith. Within lies a great treasure. Beware the traps on your path as you descend into the mountain.</p>
+      <p>Deep beneath the mountain lies the workshop of a master smith. Within awaits a great treasure. Beware the traps on your path as you descend into the mountain.</p>
       <ul>
         <li><b>🔥 Tap:</b> Reveal a tile. Its rune shows how many dangers it touches.</li>
         <li><b>🛡 Long press:</b> Place a shield on a suspected trap (or remove it again).</li>
