@@ -257,7 +257,7 @@ function wahrnehmungStarten() {
         <div v-if="phase === 'dunkel'" class="dunkel-text">
           <p>Beyond the door lies nothing but darkness.</p>
           <p>Perform a <b>perception check</b>.</p>
-          <button class="knopf" @click="wahrnehmungStarten">🎲 Roll Perception</button>
+          <button class="knopf" @click="wahrnehmungStarten">Roll Perception</button>
         </div>
       </div>
     </section>
