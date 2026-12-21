@@ -12,7 +12,8 @@ export const ZUFALL = true
 export const FALLEN_ANZAHL = 10
 
 // Festes Level: 7x7, 10 Fallen, ohne Raten lösbar (geprüft).
-// X = Falle, . = sicher, S = Eingang (startet aufgedeckt)
+// X = Falle, . = sicher, S = Eingang (beim Zufallslevel ist der Eingang
+// immer die zuerst angetippte Platte)
 export const LEVEL = [
   '..X....',
   '.X.X...',

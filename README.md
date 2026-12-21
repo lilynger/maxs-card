@@ -16,7 +16,9 @@ und dem Link zur Bedienungsanleitung.
 
 Bei jedem Start und nach jeder Niederlage wird ein neues Level gewürfelt. Ein
 Löser spielt es vorher durch und nimmt es nur, wenn es sich vom Eingang
-(unten Mitte) aus komplett ohne Raten lösen lässt. Mit `ZUFALL = false` in
+aus komplett ohne Raten lösen lässt. Zu Beginn ist keine Platte aufgedeckt:
+Das Level wird erst beim ersten Fackel-Tipp gewürfelt, und die angetippte
+Platte ist dann der Eingang (immer sicher, mit freier Fläche drumherum). Mit `ZUFALL = false` in
 `src/config.js` gilt stattdessen immer das feste, von Hand gebaute Level.
 
 ## Einmalig einrichten (Mac)

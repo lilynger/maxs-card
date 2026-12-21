@@ -16,15 +16,18 @@ function nachbarn(i) {
   return out
 }
 
-function neuesFeld() {
-  const level = (ZUFALL && neuesLevel(N, FALLEN)) || LEVEL
+// Legt die Fallen erst beim ersten Fackel-Tipp fest: Das Zufallslevel wird so
+// gewürfelt, dass die angetippte Platte der Eingang ist (sicher, ohne Raten lösbar).
+function fallenLegen(start) {
+  const level = (ZUFALL && neuesLevel(N, FALLEN, start)) || LEVEL
   const flach = level.join('').split('')
-  const felder = flach.map((ch, i) => ({ i, falle: ch === 'X', offen: false, markiert: false, entschaerft: false, zahl: 0 }))
-  felder.forEach((f) => (f.zahl = nachbarn(f.i).filter((j) => felder[j].falle).length))
-  return { felder, start: flach.indexOf('S') }
+  felder.value.forEach((f) => (f.falle = flach[f.i] === 'X'))
+  felder.value.forEach((f) => (f.zahl = nachbarn(f.i).filter((j) => felder.value[j].falle).length))
+  gelegt.value = true
 }
 
 const felder = ref([])
+const gelegt = ref(false) // Fallen schon verteilt?
 const modus = ref('fackel') // 'fackel' | 'schild'
 const zustand = ref('intro') // intro | spiel | wurf | tot | sieg
 const rettungswurfFrei = ref(true)
@@ -33,14 +36,13 @@ const truheOffen = ref(false)
 const bildFehlt = ref(false)
 
 function starten() {
-  const { felder: f, start } = neuesFeld()
-  felder.value = f
+  felder.value = Array.from({ length: N * N }, (_, i) => ({ i, falle: false, offen: false, markiert: false, entschaerft: false, zahl: 0 }))
+  gelegt.value = false
   rettungswurfFrei.value = true
   wurf.value = null
   truheOffen.value = false
   modus.value = 'fackel'
   zustand.value = 'spiel'
-  aufdecken(start)
 }
 
 function aufdecken(i) {
@@ -63,6 +65,7 @@ function tippen(f) {
     return
   }
   if (f.markiert) return
+  if (!gelegt.value) fallenLegen(f.i)
   if (f.falle) return falleAusgeloest(f)
   aufdecken(f.i)
   if (geloest.value) sieg()

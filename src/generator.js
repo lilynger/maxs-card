@@ -136,10 +136,9 @@ export function istLoesbar(level) {
 }
 
 // Erzeugt ein neues, ohne Raten lösbares Level.
-// Der Eingang (unten Mitte) und seine Nachbarn bleiben frei, damit sich zu Beginn
-// eine Fläche öffnet.
-export function neuesLevel(N = 7, anzahl = 10, versuche = 5000) {
-  const start = (N - 1) * N + Math.floor(N / 2)
+// Der Eingang (die zuerst angetippte Platte) und seine Nachbarn bleiben frei,
+// damit sich beim ersten Tipp eine Fläche öffnet.
+export function neuesLevel(N = 7, anzahl = 10, start = (N - 1) * N + Math.floor(N / 2), versuche = 5000) {
   const frei = new Set([start, ...nachbarnVon(start, N)])
   const kandidaten = [...Array(N * N).keys()].filter((i) => !frei.has(i))
 
