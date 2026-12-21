@@ -212,7 +212,7 @@ function wahrnehmungStarten() {
         <li><b>🛡 Long press:</b> Place a shield on a suspected trap (or remove it again).</li>
         <li>Step into a trap and you roll a D20. On 10 or higher you survive, but only once.</li>
       </ul>
-      <p class="tipp">No guessing needed. Only wits, adventurer.</p>
+      <p class="tipp">Use your wits, adventurer.</p>
       <button class="knopf" @click="starten">Enter the crypt</button>
     </section>
 
@@ -256,7 +256,7 @@ function wahrnehmungStarten() {
         </div>
         <div v-if="phase === 'dunkel'" class="dunkel-text">
           <p>Beyond the door lies nothing but darkness.</p>
-          <p>Roll for <b>Perception</b> to see what lies hidden there.</p>
+          <p>Perform a <b>perception check</b>.</p>
           <button class="knopf" @click="wahrnehmungStarten">🎲 Roll Perception</button>
         </div>
       </div>
@@ -300,7 +300,7 @@ function wahrnehmungStarten() {
             <div class="bett"></div>
           </div>
           <h2>{{ SCHATZ.gruss }}</h2>
-          <p>Your treasure: a <b>Bambu Lab P2S</b> 3D printer.</p>
+          <p>You looted a <b>Bambu Lab P2S</b> printer!</p>
           <a class="knopf" :href="SCHATZ.anleitung" target="_blank" rel="noopener">📜 To the user manual</a>
         </div>
       </transition>
