@@ -52,10 +52,12 @@ npm run dev           # mit Live-Reload, ebenfalls im Netzwerk erreichbar
 
 Statt den Mac als Server laufen zu lassen, kann das Spiel auch über GitHub Pages
 online gehen. Der Workflow `.github/workflows/pages.yml` baut die App bei jedem
-Push auf `main` und veröffentlicht sie unter
+Push auf `develop` und veröffentlicht sie unter
 **https://lilynger.github.io/maxs-card/**.
 
 Einmalig einschalten: Repository → Settings → Pages → Source: **GitHub Actions**.
+Danach unter Settings → Environments → `github-pages` den Branch `develop` bei
+„Deployment branches“ erlauben.
 (Bei einem privaten Repository geht Pages nur mit GitHub Pro; sonst das
 Repository auf „Public“ stellen.)
 
