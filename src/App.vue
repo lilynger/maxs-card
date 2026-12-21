@@ -204,22 +204,21 @@ function wahrnehmungStarten() {
 
     <!-- Intro -->
     <section v-if="zustand === 'intro'" class="schriftrolle">
-      <h1>Die Gruft des Schmieds</h1>
-      <p>Tief unter dem Berg ruht die Werkstatt eines Meisterschmieds. Seine Truhe birgt eine Maschine, die Dinge aus dem Nichts erschafft.</p>
-      <p>Doch {{ FALLEN }} Fallen und Mimics lauern unter den Platten.</p>
+      <h1>The Smith's Crypt</h1>
+      <p>Deep beneath the mountain lies the workshop of a master smith. Within, a great treasure awaits. Beware the traps on your path as you descend into the mountain.</p>
       <ul>
-        <li><b>🔥 Kurz tippen:</b> Platte aufdecken. Die Rune zeigt, wie viele Gefahren sie berühren.</li>
-        <li><b>🛡 Lange drücken:</b> Schild auf eine vermutete Falle setzen (oder wieder entfernen).</li>
-        <li>Trittst du in eine Falle, würfelst du einen W20. Ab 10 überlebst du, aber nur ein einziges Mal.</li>
+        <li><b>🔥 Tap:</b> Reveal a tile. Its rune shows how many traps it touches.</li>
+        <li><b>🛡 Long press:</b> Place a shield on a suspected trap (or remove it again).</li>
+        <li>Step into a trap and you roll a D20. On 10 or higher you survive, but only once.</li>
       </ul>
-      <p class="tipp">Kein Raten nötig. Nur Verstand, Abenteurer.</p>
-      <button class="knopf" @click="starten">Die Gruft betreten</button>
+      <p class="tipp">Use your wits, adventurer.</p>
+      <button class="knopf" @click="starten">Enter the crypt</button>
     </section>
 
     <!-- Spiel -->
     <section v-else class="spielfeld">
       <header v-if="zustand !== 'sieg'" class="leiste">
-        <span title="Markiert / Fallen">🛡 {{ markierte }} / {{ FALLEN }}</span>
+        <span title="Marked / Traps">🛡 {{ markierte }} / {{ FALLEN }}</span>
       </header>
 
       <div v-if="!phase || phase === 'aufloesen'" class="raster" :class="{ aufloesen: phase === 'aufloesen' }" :style="{ '--n': N }">
@@ -237,7 +236,7 @@ function wahrnehmungStarten() {
           @contextmenu.prevent="e => e.pointerType !== 'touch' && !druck && schildUmschalten(f)"
           @keydown.enter.prevent="tippen(f)"
           @keydown.space.prevent="schildUmschalten(f)"
-          :aria-label="f.offen ? (f.falle ? 'Falle' : f.zahl + ' Gefahren') : 'verdeckte Platte'"
+          :aria-label="f.offen ? (f.falle ? 'Trap' : f.zahl + (f.zahl === 1 ? ' trap' : ' traps')) : 'hidden tile'"
         >
           <span class="vorne"></span>
           <span class="hinten">
@@ -249,59 +248,59 @@ function wahrnehmungStarten() {
 
       <!-- Nach dem Lösen: Tür in die Dunkelheit -->
       <div v-else class="tor-szene">
-        <div class="tor" aria-label="Steinerne Tür">
+        <div class="tor" aria-label="Stone door">
           <div class="durchgang"></div>
           <div class="fluegel links"></div>
           <div class="fluegel rechts"></div>
         </div>
         <div v-if="phase === 'dunkel'" class="dunkel-text">
-          <p>Hinter der Tür liegt nichts als Finsternis.</p>
-          <p>Wirf auf <b>Wahrnehmung</b>, um zu erkennen, was dort verborgen liegt.</p>
-          <button class="knopf" @click="wahrnehmungStarten">🎲 Wahrnehmung würfeln</button>
+          <p>Beyond the door lies nothing but darkness.</p>
+          <p>Perform a <b>perception check</b>.</p>
+          <button class="knopf" @click="wahrnehmungStarten">Roll Perception</button>
         </div>
       </div>
     </section>
 
     <!-- Würfelwurf -->
     <div v-if="wurf" class="overlay wurf" :class="{ aufgestiegen: NACH_DEM_WURF.includes(phase) }">
-      <p class="ueberschrift">{{ wurf.art === 'wahrnehmung' ? 'Wurf auf Wahrnehmung!' : 'Eine Falle! Rettungswurf!' }}</p>
+      <p class="ueberschrift">{{ wurf.art === 'wahrnehmung' ? 'Perception check!' : 'A trap! Saving throw!' }}</p>
       <div ref="wuerfelHalter" class="wuerfel-halter" :style="wuerfelStil">
         <W20 :zahl="wurf.zahl" @geworfen="wuerfeln" @gelandet="gelandet" />
       </div>
-      <p v-if="!wurf.zahl" class="hinweis">Tippe auf den Würfel, um zu werfen!</p>
+      <p v-if="!wurf.zahl" class="hinweis">Tap the die to roll!</p>
       <p v-if="wurf.gelandet" class="urteil">
-        <template v-if="wurf.art === 'wahrnehmung'">Natürliche 20! Deine Augen durchdringen die Finsternis …</template>
-        <template v-else-if="wurf.verbraucht">Dein Glück ist aufgebraucht …</template>
-        <template v-else-if="wurf.ok">Gerade noch ausgewichen! Die Falle ist entschärft.</template>
-        <template v-else>Zu niedrig …</template>
+        <template v-if="wurf.art === 'wahrnehmung'">Natural 20! Your eyes pierce the darkness …</template>
+        <template v-else-if="wurf.verbraucht">Your luck has run out …</template>
+        <template v-else-if="wurf.ok">Dodged just in time! The trap is disarmed.</template>
+        <template v-else>Too low …</template>
       </p>
     </div>
 
     <!-- Niederlage -->
     <div v-if="zustand === 'tot'" class="overlay">
-      <p class="ueberschrift">Die Gruft hat dich verschlungen.</p>
-      <p>Doch jeder Held steht wieder auf.</p>
-      <button class="knopf" @click="starten">Erneut wagen</button>
+      <p class="ueberschrift">The crypt has swallowed you.</p>
+      <p>But every hero rises again.</p>
+      <button class="knopf" @click="starten">Try again</button>
     </div>
 
     <!-- Sieg -->
     <div v-if="phase === 'truhe' || phase === 'schatz'" class="overlay sieg">
-      <button class="truhe" :class="{ offen: truheOffen }" :disabled="truheOffen" aria-label="Truhe öffnen" @click="truheOeffnen">
+      <button class="truhe" :class="{ offen: truheOffen }" :disabled="truheOffen" aria-label="Open chest" @click="truheOeffnen">
         <span class="deckel"></span>
         <span class="korpus"></span>
         <span class="glanz"></span>
       </button>
-      <p v-if="!truheOffen" class="hinweis">Tippe auf die Truhe, um sie zu öffnen!</p>
+      <p v-if="!truheOffen" class="hinweis">Tap the chest to open it!</p>
       <transition name="schatz">
         <div v-if="truheOffen" class="schatz">
-          <img v-if="!bildFehlt" :src="SCHATZ.bild" alt="Bambu Lab P2S 3D-Drucker" @error="bildFehlt = true" />
-          <div v-else class="drucker" aria-label="3D-Drucker">
+          <img v-if="!bildFehlt" :src="SCHATZ.bild" alt="Bambu Lab P2S 3D printer" @error="bildFehlt = true" />
+          <div v-else class="drucker" aria-label="3D printer">
             <div class="kopf"></div>
             <div class="bett"></div>
           </div>
           <h2>{{ SCHATZ.gruss }}</h2>
-          <p>Dein Schatz: ein <b>Bambu Lab P2S</b> 3D-Drucker.</p>
-          <a class="knopf" :href="SCHATZ.anleitung" target="_blank" rel="noopener">📜 Zur Bedienungsanleitung</a>
+          <p>You looted a <b>Bambu Lab P2S</b> printer!</p>
+          <a class="knopf" :href="SCHATZ.anleitung" target="_blank" rel="noopener">Open the user manual</a>
         </div>
       </transition>
     </div>

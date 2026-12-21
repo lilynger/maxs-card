@@ -174,7 +174,7 @@ onBeforeUnmount(() => cancelAnimationFrame(raf))
     class="w20"
     :class="zustand"
     :disabled="zustand !== 'bereit'"
-    :aria-label="zustand === 'liegt' ? 'Gewürfelt: ' + zahl : 'W20 werfen'"
+    :aria-label="zustand === 'liegt' ? 'Rolled: ' + zahl : 'Roll D20'"
     @click="antippen"
   >
     <svg :viewBox="`0 0 ${GROESSE} ${GROESSE}`" :style="{ transform: `translateY(${sprung}px)` }">
