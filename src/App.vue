@@ -28,7 +28,9 @@ const felder = ref([])
 const modus = ref('fackel') // 'fackel' | 'schild'
 const zustand = ref('intro') // intro | spiel | wurf | tot | sieg
 const rettungswurfFrei = ref(true)
-const wurf = ref(null) // { zahl, rollt, ok }
+const wurf = ref(null) // { art, zahl, anzeige, rollt, ok, verbraucht }
+const phase = ref(null) // nach dem Lösen: aufloesen | tuer | dunkel | wahrnehmung | schatz
+const WAHRNEHMUNG_SG = 12 // Schwierigkeit des Wahrnehmungswurfs
 const truheOffen = ref(false)
 const bildFehlt = ref(false)
 
@@ -38,6 +40,7 @@ function starten() {
   rettungswurfFrei.value = true
   wurf.value = null
   truheOffen.value = false
+  phase.value = null
   modus.value = 'fackel'
   zustand.value = 'spiel'
   aufdecken(start)
@@ -68,13 +71,35 @@ function tippen(f) {
   if (geloest.value) sieg()
 }
 
+// W20 werfen: zeigt beim Rollen alle Zahlen 1–20 in zufälliger Reihenfolge,
+// immer langsamer werdend, und landet dann auf `zahl`. Gibt die Dauer in ms zurück.
+function wuerfeln(zahl, extra) {
+  const folge = Array.from({ length: 20 }, (_, k) => k + 1)
+  for (let k = folge.length - 1; k > 0; k--) {
+    const j = Math.floor(Math.random() * (k + 1))
+    ;[folge[k], folge[j]] = [folge[j], folge[k]]
+  }
+  const w = { zahl, anzeige: folge[0], rollt: true, ...extra }
+  wurf.value = w
+  let t = 0
+  folge.forEach((n, k) => {
+    t += 40 + k * 3.5
+    setTimeout(() => (w.anzeige = n), t)
+  })
+  t += 120
+  setTimeout(() => {
+    w.anzeige = zahl
+    w.rollt = false
+  }, t)
+  return t
+}
+
 function falleAusgeloest(f) {
   f.offen = true
   zustand.value = 'wurf'
   const zahl = 1 + Math.floor(Math.random() * 20)
   const ok = rettungswurfFrei.value && zahl >= 10
-  wurf.value = { zahl, rollt: true, ok, verbraucht: !rettungswurfFrei.value }
-  setTimeout(() => (wurf.value.rollt = false), 1400)
+  const dauer = wuerfeln(zahl, { art: 'rettung', ok, verbraucht: !rettungswurfFrei.value })
   setTimeout(() => {
     if (ok) {
       rettungswurfFrei.value = false
@@ -87,18 +112,33 @@ function falleAusgeloest(f) {
       wurf.value = null
       zustand.value = 'tot'
     }
-  }, 3000)
+  }, dauer + 1600)
 }
 
+// Sieg: Platten zerfallen, eine Tür erscheint und öffnet sich in die Dunkelheit.
 function sieg() {
   zustand.value = 'sieg'
-  felder.value.forEach((x) => x.falle && (x.entschaerft = true))
-  setTimeout(() => (truheOffen.value = true), 900)
+  phase.value = 'aufloesen'
+  setTimeout(() => (phase.value = 'tuer'), 1900)
+  setTimeout(() => (phase.value = 'dunkel'), 1900 + 2700)
+}
+
+// Der Wahrnehmungswurf gelingt immer: Ergebnis liegt zwischen SG und 20.
+function wahrnehmungWuerfeln() {
+  if (phase.value !== 'dunkel') return
+  phase.value = 'wahrnehmung'
+  const zahl = WAHRNEHMUNG_SG + Math.floor(Math.random() * (21 - WAHRNEHMUNG_SG))
+  const dauer = wuerfeln(zahl, { art: 'wahrnehmung', ok: true })
+  setTimeout(() => {
+    wurf.value = null
+    phase.value = 'schatz'
+    setTimeout(() => (truheOffen.value = true), 900)
+  }, dauer + 2400)
 }
 </script>
 
 <template>
-  <main class="gruft" :class="zustand">
+  <main class="gruft" :class="[zustand, phase && 'phase-' + phase]">
     <div class="fackelschein" aria-hidden="true"></div>
 
     <!-- Intro -->
@@ -117,12 +157,11 @@ function sieg() {
 
     <!-- Spiel -->
     <section v-else class="spielfeld">
-      <header class="leiste">
+      <header v-if="zustand !== 'sieg'" class="leiste">
         <span title="Markiert / Fallen">🛡 {{ markierte }} / {{ FALLEN }}</span>
-        <span :class="{ verbraucht: !rettungswurfFrei }" title="Rettungswurf">🎲 {{ rettungswurfFrei ? 'Rettungswurf bereit' : 'Kein Rettungswurf mehr' }}</span>
       </header>
 
-      <div class="raster" :style="{ '--n': N }">
+      <div v-if="!phase || phase === 'aufloesen'" class="raster" :class="{ aufloesen: phase === 'aufloesen' }" :style="{ '--n': N }">
         <button
           v-for="f in felder"
           :key="f.i"
@@ -140,6 +179,20 @@ function sieg() {
         </button>
       </div>
 
+      <!-- Nach dem Lösen: Tür in die Dunkelheit -->
+      <div v-else class="tor-szene">
+        <div class="tor" aria-label="Steinerne Tür">
+          <div class="durchgang"></div>
+          <div class="fluegel links"></div>
+          <div class="fluegel rechts"></div>
+        </div>
+        <div v-if="phase === 'dunkel'" class="dunkel-text">
+          <p>Hinter der Tür liegt nichts als Finsternis.</p>
+          <p>Wirf auf <b>Wahrnehmung</b>, um zu erkennen, was dort verborgen liegt.</p>
+          <button class="knopf" @click="wahrnehmungWuerfeln">🎲 Wahrnehmung würfeln</button>
+        </div>
+      </div>
+
       <nav v-if="zustand === 'spiel'" class="modus">
         <button :class="{ aktiv: modus === 'fackel' }" @click="modus = 'fackel'">🔥 Fackel</button>
         <button :class="{ aktiv: modus === 'schild' }" @click="modus = 'schild'">🛡 Schild</button>
@@ -148,12 +201,13 @@ function sieg() {
 
     <!-- Würfelwurf -->
     <div v-if="wurf" class="overlay">
-      <p class="ueberschrift">Eine Falle! Rettungswurf!</p>
-      <div class="w20" :class="{ rollt: wurf.rollt }">
-        <span>{{ wurf.rollt ? '' : wurf.zahl }}</span>
+      <p class="ueberschrift">{{ wurf.art === 'wahrnehmung' ? 'Wurf auf Wahrnehmung!' : 'Eine Falle! Rettungswurf!' }}</p>
+      <div class="w20" :class="{ rollt: wurf.rollt, gelandet: !wurf.rollt }">
+        <span>{{ wurf.anzeige }}</span>
       </div>
       <p v-if="!wurf.rollt" class="urteil">
-        <template v-if="wurf.verbraucht">Dein Glück ist aufgebraucht …</template>
+        <template v-if="wurf.art === 'wahrnehmung'">Erfolg! Deine Augen gewöhnen sich an die Dunkelheit … dort schimmert etwas Goldenes.</template>
+        <template v-else-if="wurf.verbraucht">Dein Glück ist aufgebraucht …</template>
         <template v-else-if="wurf.ok">Gerade noch ausgewichen! Die Falle ist entschärft.</template>
         <template v-else>Zu niedrig …</template>
       </p>
@@ -167,7 +221,7 @@ function sieg() {
     </div>
 
     <!-- Sieg -->
-    <div v-if="zustand === 'sieg'" class="overlay sieg">
+    <div v-if="phase === 'schatz'" class="overlay sieg">
       <p class="ueberschrift">Die Gruft ist bezwungen!</p>
       <div class="truhe" :class="{ offen: truheOffen }">
         <div class="deckel"></div>
