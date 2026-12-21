@@ -25,40 +25,26 @@ eine Falle: Dann kommt sofort der Rettungswurf. Wer ihn schafft, landet auf dem
 Eingang zwei Platten daneben, und ab dort ist das Level ohne Raten lösbar. Mit `ZUFALL = false` in
 `src/config.js` gilt stattdessen immer das feste, von Hand gebaute Level.
 
-## Einmalig einrichten (Mac)
+## Spielen
 
-1. Node.js installieren (https://nodejs.org, LTS-Version).
-2. Im Terminal in diesen Ordner wechseln und `npm install` ausführen.
-3. Die IP des Macs zeigt `ipconfig getifaddr en0`. Das Spiel ist dann unter
-   `http://<IP>:8080` erreichbar.
+Das Spiel ist über GitHub Pages erreichbar:
+**https://lilynger.github.io/maxs-card/**
 
-## Am Weihnachtstag
-
-```
-npm run host          # baut die App und startet sie auf Port 8080
-caffeinate -d         # in einem zweiten Terminalfenster: Mac bleibt wach
-```
-
-- Beim ersten Start fragt macOS, ob `node` eingehende Verbindungen annehmen
-  darf: **Erlauben**.
-- Max' Handy muss im selben WLAN sein (nicht im Gastnetz, das isoliert Geräte).
-- Vorher mit einem anderen Handy testen.
-
-## Zum Testen während der Entwicklung
-
-```
-npm run dev           # mit Live-Reload, ebenfalls im Netzwerk erreichbar
-```
-
-## Online über GitHub Pages
-
-Statt den Mac als Server laufen zu lassen, kann das Spiel auch über GitHub Pages
-online gehen. Der Workflow `.github/workflows/pages.yml` baut die App bei jedem
-Push auf `develop` und veröffentlicht sie unter
-**https://lilynger.github.io/maxs-card/**.
+Der Workflow `.github/workflows/pages.yml` baut die App bei jedem Push auf
+`develop` und veröffentlicht sie dort. Max braucht nur den Link, egal in
+welchem Netz sein Handy ist.
 
 Einmalig einschalten: Repository → Settings → Pages → Source: **GitHub Actions**.
 Danach unter Settings → Environments → `github-pages` den Branch `develop` bei
 „Deployment branches“ erlauben.
 (Bei einem privaten Repository geht Pages nur mit GitHub Pro; sonst das
 Repository auf „Public“ stellen.)
+
+## Lokal entwickeln
+
+1. Node.js installieren (https://nodejs.org, LTS-Version).
+2. Im Terminal in diesen Ordner wechseln und `npm install` ausführen.
+3. Starten:
+   ```
+   npm run dev           # mit Live-Reload, auch im WLAN erreichbar
+   ```
