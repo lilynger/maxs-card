@@ -207,7 +207,7 @@ function wahrnehmungStarten() {
       <h1>The Smith's Crypt</h1>
       <p>Deep beneath the mountain lies the workshop of a master smith. Within, a great treasure awaits. Beware the traps on your path as you descend into the mountain.</p>
       <ul>
-        <li><b>🔥 Tap:</b> Reveal a tile. Its rune shows how many traps are next to it.</li>
+        <li><b>🔥 Tap:</b> Reveal a tile. Its rune shows how many traps it touches.</li>
         <li><b>🛡 Long press:</b> Place a shield on a suspected trap (or remove it again).</li>
         <li>Step into a trap and you roll a D20. On 10 or higher you survive, but only once.</li>
       </ul>
