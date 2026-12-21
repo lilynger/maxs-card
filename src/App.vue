@@ -236,7 +236,7 @@ function wahrnehmungStarten() {
           @contextmenu.prevent="e => e.pointerType !== 'touch' && !druck && schildUmschalten(f)"
           @keydown.enter.prevent="tippen(f)"
           @keydown.space.prevent="schildUmschalten(f)"
-          :aria-label="f.offen ? (f.falle ? 'Trap' : f.zahl + ' traps nearby') : 'hidden tile'"
+          :aria-label="f.offen ? (f.falle ? 'Trap' : f.zahl + ' traps') : 'hidden tile'"
         >
           <span class="vorne"></span>
           <span class="hinten">
