@@ -35,8 +35,7 @@ const felder = ref([])
 const gelegt = ref(false) // Fallen schon verteilt?
 let ausweichen = null // Eingang, falls die erste Platte eine Falle war
 const zustand = ref('intro') // intro | spiel | wurf | tot | sieg
-const rettungswurfFrei = ref(true)
-const wurf = ref(null) // { art, zahl, gelandet, ok, verbraucht }
+const wurf = ref(null) // { art, zahl, gelandet, ok }
 const phase = ref(null) // nach dem Lösen: aufloesen | tuer | dunkel | wahrnehmung | licht | truhe | schatz
 const wuerfelHalter = ref(null) // umschließt den W20, damit er nach oben schweben kann
 const wuerfelStil = ref({})
@@ -48,7 +47,6 @@ function starten() {
   felder.value = Array.from({ length: N * N }, (_, i) => ({ i, falle: false, offen: false, markiert: false, entschaerft: false, zahl: 0 }))
   gelegt.value = false
   ausweichen = null
-  rettungswurfFrei.value = true
   wurf.value = null
   truheOffen.value = false
   phase.value = null
@@ -124,7 +122,7 @@ function falleAusgeloest(f) {
   falle = f
   zustand.value = 'wurf'
   // Erst wenn der Würfel angetippt wird, fällt die Zahl
-  wurf.value = { art: 'rettung', zahl: null, gelandet: false, ok: false, verbraucht: !rettungswurfFrei.value }
+  wurf.value = { art: 'rettung', zahl: null, gelandet: false, ok: false }
 }
 
 function wuerfeln() {
@@ -136,7 +134,8 @@ function wuerfeln() {
   }
   const zahl = 1 + Math.floor(Math.random() * 20)
   wurf.value.zahl = zahl
-  wurf.value.ok = rettungswurfFrei.value && zahl >= 10
+  // Jede Falle hat ihren eigenen Rettungswurf; unter 10 heißt verloren
+  wurf.value.ok = zahl >= 10
 }
 
 function gelandet() {
@@ -148,7 +147,6 @@ function gelandet() {
   const ok = wurf.value.ok
   setTimeout(() => {
     if (ok) {
-      rettungswurfFrei.value = false
       falle.entschaerft = true
       if (ausweichen !== null) aufdecken(ausweichen)
       ausweichen = null
@@ -193,7 +191,7 @@ function truheOeffnen() {
 function wahrnehmungStarten() {
   if (phase.value !== 'dunkel') return
   phase.value = 'wahrnehmung'
-  wurf.value = { art: 'wahrnehmung', zahl: null, gelandet: false, ok: false, verbraucht: false }
+  wurf.value = { art: 'wahrnehmung', zahl: null, gelandet: false, ok: false }
 }
 </script>
 
@@ -209,7 +207,7 @@ function wahrnehmungStarten() {
       <ul>
         <li><b>🔥 Tap:</b> Reveal a tile. Its rune shows how many traps it touches.</li>
         <li><b>🛡 Long press:</b> Place a shield on a suspected trap (or remove it again).</li>
-        <li>Step into a trap and you roll a D20. On 10 or higher you survive, but only once.</li>
+        <li>Step into a trap and you roll a D20. On 10 or higher you survive, on 9 or lower the crypt claims you.</li>
       </ul>
       <p class="tipp">Use your wits, adventurer.</p>
       <button class="knopf" @click="starten">Enter the crypt</button>
@@ -270,7 +268,6 @@ function wahrnehmungStarten() {
       <p v-if="!wurf.zahl" class="hinweis">Tap the die to roll!</p>
       <p v-if="wurf.gelandet" class="urteil">
         <template v-if="wurf.art === 'wahrnehmung'">Natural 20! Your eyes pierce the darkness …</template>
-        <template v-else-if="wurf.verbraucht">Your luck has run out …</template>
         <template v-else-if="wurf.ok">Dodged just in time! The trap is disarmed.</template>
         <template v-else>Too low …</template>
       </p>
