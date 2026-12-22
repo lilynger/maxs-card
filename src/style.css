@@ -433,7 +433,7 @@ h1, h2, .ueberschrift {
   z-index: 5;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(ellipse at 50% 78%, rgba(255, 200, 120, 0.45), rgba(255, 150, 60, 0.12) 55%, transparent 80%);
+  background: radial-gradient(ellipse at 50% 78%, rgba(255, 190, 110, 0.24), rgba(255, 150, 60, 0.06) 55%, transparent 80%);
   mix-blend-mode: screen;
   transition: opacity 4s ease-in;
 }
