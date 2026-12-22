@@ -134,7 +134,7 @@ h1, h2, .ueberschrift {
 /* ============ Spielfeld ============ */
 .spielfeld {
   position: relative;
-  width: min(94vw, 28rem);
+  width: min(100%, 28rem);
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
@@ -389,7 +389,13 @@ h1, h2, .ueberschrift {
 @keyframes oeffnen-links { to { transform: rotateY(-105deg); } }
 @keyframes oeffnen-rechts { to { transform: rotateY(105deg); } }
 
-.tor-texte { display: grid; max-width: 22rem; }
+.tor-platz { position: relative; }
+.tor-texte {
+  position: relative;
+  z-index: 6; /* über dem Lichtschein */
+  display: grid;
+  max-width: 22rem;
+}
 .tor-text { grid-area: 1 / 1; visibility: hidden; text-wrap: balance; }
 .tor-text.sichtbar { visibility: visible; animation: einblenden 0.6s both; }
 .licht-text.sichtbar { animation: einblenden 1s 1s both; } /* erst wird es hell */
@@ -426,15 +432,6 @@ h1, h2, .ueberschrift {
 .gruft.phase-truhe .licht,
 .gruft.phase-schatz .licht { opacity: 1; }
 
-.overlay.sieg {
-  /* Fester Abstand von oben statt zentriert: die Truhe steht unabhängig von der
-     Textlänge. Mindestens 110px Platz für den kleinen W20 oben. */
-  justify-content: flex-start;
-  padding-top: max(110px, calc(50dvh - 240px));
-  overflow-y: auto;
-  background: rgba(8, 6, 4, 0.45);
-}
-
 /* ============ Truhe (reines CSS) ============
    Alle Maße in em (1em = 40px bei voller Größe), damit sie mit --mass schrumpft. */
 .truhe {
@@ -443,7 +440,7 @@ h1, h2, .ueberschrift {
   font-size: var(--mass);
   width: 4em;
   height: 3em;
-  margin: 0 0 1rem;
+  margin: 0;
   padding: 0;
   background: none;
   border: 0;
@@ -508,12 +505,18 @@ h1, h2, .ueberschrift {
   to { opacity: 1; box-shadow: 0 0 1.5em 1em rgba(242, 193, 78, 0.6), 0 0 3em 2.25em rgba(255, 179, 71, 0.25); }
 }
 
-/* Bühne: oben ist schon Platz für den Drucker reserviert, daher bleibt
-   die Truhe beim Öffnen genau dort, wo sie ist. */
+/* Bühne: steht auf der Türschwelle und belegt keinen Platz im Layout, daher kann
+   weder das Bild noch ein Text Tür oder Truhe verschieben. */
 .buehne {
   /* Ein Maß für Bild und Truhe, damit ihr Verhältnis auf jedem Bildschirm gleich bleibt.
-     360px Höhe brauchen W20, Text und Knopf; Bild + Truhe sind zusammen 8.7 * --mass hoch. */
-  --mass: clamp(18px, (100dvh - 360px) / 8.7, min(40px, 10.6vw));
+     Bild + Truhe sind 8.7 * --mass hoch und passen zwischen Schwelle und W20.
+     min(80vw, 20rem) ist die Höhe der Tür. */
+  --mass: clamp(18px, (100dvh + min(80vw, 20rem) - 400px) / 17.4, min(40px, 10.6vw));
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  z-index: 6; /* über dem Lichtschein */
+  transform: translateX(-50%);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -547,25 +550,8 @@ h1, h2, .ueberschrift {
   100% { transform: translateY(calc(var(--mass) * -1.25)) scale(1); opacity: 1; }
 }
 
-/* Hinweis hängt über der Truhe, ohne Platz im Layout zu belegen */
-.truhe-platz { position: relative; }
-.truhe-platz .hinweis {
-  position: absolute;
-  bottom: calc(100% + 0.6rem);
-  left: 50%;
-  width: min(80vw, 22rem);
-  transform: translateX(-50%);
-  text-wrap: balance;
-}
-
-.schatz {
-  display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
-  visibility: hidden;
-  opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.8s 2.2s, transform 0.8s 2.2s, visibility 0s 2.2s;
-}
-.schatz.sichtbar { visibility: visible; opacity: 1; transform: none; }
+/* Schatztext erscheint erst, wenn das Bild oben ist */
+.schatz.sichtbar { animation: einblenden 0.8s 2.2s both; }
 /* Link zur Bedienungsanleitung im Text */
 .anleitung {
   padding: 0.4rem 0; /* größere Tippfläche */
@@ -573,9 +559,9 @@ h1, h2, .ueberschrift {
   color: var(--gold);
   text-underline-offset: 0.2em;
 }
-.schatz p { max-width: 22rem; line-height: 1.3; text-wrap: balance; }
+.schatz p { line-height: 1.3; }
 .schatz .knopf { margin-top: 0.6rem; }
-.schatz h2 { font-size: min(2.2rem, 9.2vw); color: var(--gold); margin-top: 0.4rem; }
+.schatz h2 { font-size: min(2.2rem, 9.2vw); color: var(--gold); }
 
 /* Ersatzbild, falls kein Foto liegt: ein Drucker aus CSS */
 .drucker {

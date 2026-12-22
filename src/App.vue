@@ -270,12 +270,29 @@ function wahrnehmungStarten() {
 
       <!-- Nach dem Lösen: Tür in die Dunkelheit -->
       <div v-else class="tor-szene">
-        <div class="tor" aria-label="Stone door">
-          <div class="durchgang"></div>
-          <div class="fluegel links"></div>
-          <div class="fluegel rechts"></div>
+        <div class="tor-platz">
+          <div class="tor" aria-label="Stone door">
+            <div class="durchgang"></div>
+            <div class="fluegel links"></div>
+            <div class="fluegel rechts"></div>
+          </div>
+          <!-- Die Truhe steht auf der Schwelle, das Bild steigt aus ihr nach oben -->
+          <div v-if="phase === 'truhe' || phase === 'schatz'" class="buehne" :class="{ offen: truheOffen }">
+            <div class="aufzug">
+              <img v-if="!bildFehlt" class="druckerbild" :src="SCHATZ.bild" alt="Bambu Lab P2S 3D printer" @error="bildFehlt = true" />
+              <div v-else class="drucker druckerbild" aria-label="3D printer">
+                <div class="kopf"></div>
+                <div class="bett"></div>
+              </div>
+            </div>
+            <button class="truhe" :class="{ offen: truheOffen }" :disabled="truheOffen" aria-label="Open chest" @click="truheOeffnen">
+              <span class="deckel"></span>
+              <span class="korpus"></span>
+              <span class="glanz"></span>
+            </button>
+          </div>
         </div>
-        <!-- Beide Texte liegen übereinander und sind immer im Layout: so bleibt die Tür stehen -->
+        <!-- Alle Texte liegen übereinander und sind immer im Layout: so bleibt die Tür stehen -->
         <div class="tor-texte">
           <div class="tor-text" :class="{ sichtbar: phase === 'dunkel' }">
             <p>The last trap falls silent and the door grinds open. Beyond it lies nothing but darkness.</p>
@@ -284,6 +301,14 @@ function wahrnehmungStarten() {
           </div>
           <div class="tor-text licht-text" :class="{ sichtbar: phase === 'licht' }">
             <p>One by one, the torches flare up. You stand in the lost workshop of the master smith.</p>
+          </div>
+          <div class="tor-text" :class="{ sichtbar: phase === 'truhe' }">
+            <p>His last work rests in this chest, waiting for a worthy heir. <b>Tap to open it!</b></p>
+          </div>
+          <div class="tor-text schatz" :class="{ sichtbar: phase === 'schatz' }">
+            <h2>{{ SCHATZ.gruss }}</h2>
+            <p>A forge that needs neither hammer nor flame: the <a class="anleitung" :href="SCHATZ.anleitung" target="_blank" rel="noopener">Bambu Lab P2S</a>. It is yours now, master smith.</p>
+            <button class="knopf" @click="starten">Play again</button>
           </div>
         </div>
       </div>
@@ -315,35 +340,6 @@ function wahrnehmungStarten() {
       <p class="ueberschrift">The crypt has swallowed you.</p>
       <p>But every hero rises again.</p>
       <button class="knopf" @click="starten">Try again</button>
-    </div>
-
-    <!-- Sieg -->
-    <div v-if="phase === 'truhe' || phase === 'schatz'" class="overlay sieg">
-      <!-- Bühne: feste Größe, damit die Truhe beim Öffnen an ihrem Platz bleibt -->
-      <div class="buehne" :class="{ offen: truheOffen }">
-        <div class="aufzug">
-          <img v-if="!bildFehlt" class="druckerbild" :src="SCHATZ.bild" alt="Bambu Lab P2S 3D printer" @error="bildFehlt = true" />
-          <div v-else class="drucker druckerbild" aria-label="3D printer">
-            <div class="kopf"></div>
-            <div class="bett"></div>
-          </div>
-        </div>
-        <div class="truhe-platz">
-          <p v-if="!truheOffen" class="hinweis">His last work rests in this chest, waiting for a worthy heir. <b>Tap to open it!</b></p>
-          <button class="truhe" :class="{ offen: truheOffen }" :disabled="truheOffen" aria-label="Open chest" @click="truheOeffnen">
-            <span class="deckel"></span>
-            <span class="korpus"></span>
-            <span class="glanz"></span>
-          </button>
-        </div>
-      </div>
-      <div class="unten">
-        <div class="schatz" :class="{ sichtbar: truheOffen }" :aria-hidden="!truheOffen">
-          <h2>{{ SCHATZ.gruss }}</h2>
-          <p>A forge that needs neither hammer nor flame: the <a class="anleitung" :href="SCHATZ.anleitung" target="_blank" rel="noopener" :tabindex="truheOffen ? 0 : -1">Bambu Lab P2S</a>. It is yours now, master smith.</p>
-          <button class="knopf" @click="starten">Play again</button>
-        </div>
-      </div>
     </div>
   </main>
 </template>
