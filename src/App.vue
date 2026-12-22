@@ -128,6 +128,8 @@ function druckAbbruch() {
 
 function schildUmschalten(f) {
   if (!spielbar(f)) return
+  // Nie mehr Schilder als Fallen; Entfernen geht immer
+  if (!f.markiert && markierte.value >= FALLEN) return
   f.markiert = !f.markiert
   navigator.vibrate?.(30)
 }
