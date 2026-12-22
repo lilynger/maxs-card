@@ -25,6 +25,9 @@ eine Falle: Dann kommt sofort der Rettungswurf. Wer ihn schafft, landet auf dem
 Eingang zwei Platten daneben, und ab dort ist das Level ohne Raten lösbar. Mit `ZUFALL = false` in
 `src/config.js` gilt stattdessen immer das feste, von Hand gebaute Level.
 
+Jede Falle gibt einen eigenen Rettungswurf, beliebig oft pro Spiel: Ab 11 ist die
+Falle entschärft und es geht weiter, bei 10 oder weniger ist das Spiel verloren.
+
 ## Spielen
 
 Das Spiel ist über GitHub Pages erreichbar:
