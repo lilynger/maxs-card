@@ -325,16 +325,22 @@ h1, h2, .ueberschrift {
 
 /* ============ Die Tür in die Dunkelheit ============ */
 .tor-szene {
+  /* Die Tür steht am unteren Bildschirmrand; auf niedrigen Bildschirmen wird sie
+     kleiner, damit darüber W20, Text und Knopf Platz haben. */
+  --tor-hoehe: clamp(200px, 100dvh - 340px, min(80vw, 20rem));
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.2rem;
-  padding-top: 1.5rem;
+  justify-content: flex-end;
+  gap: calc(18px + 0.8rem); /* 18px ragt der Torbogen nach oben */
+  min-height: 100dvh;
+  margin: -1rem 0; /* Rand von .gruft ausgleichen */
+  padding: 105px 0 6px; /* oben Platz für den kleinen W20, unten für die Schwelle */
   text-align: center;
 }
 .tor {
   position: relative;
-  width: min(60vw, 15rem);
+  height: var(--tor-hoehe);
   aspect-ratio: 3 / 4;
   perspective: 900px;
   animation: tor-erscheinen 1s ease-out both;
@@ -394,11 +400,13 @@ h1, h2, .ueberschrift {
   position: relative;
   z-index: 6; /* über dem Lichtschein */
   display: grid;
+  align-items: end; /* kurze Texte stehen direkt über der Tür */
   max-width: 22rem;
 }
 .tor-text { grid-area: 1 / 1; visibility: hidden; text-wrap: balance; }
 .tor-text.sichtbar { visibility: visible; animation: einblenden 0.6s both; }
 .licht-text.sichtbar { animation: einblenden 1s 1s both; } /* erst wird es hell */
+.tor-text p, .tor-text h2 { text-shadow: 0 0 6px #000, 0 1px 2px #000; }
 .tor-text p { margin: 0.35rem 0; line-height: 1.45; }
 
 /* Sobald die Tür offen ist, wird es dunkler */
@@ -424,7 +432,7 @@ h1, h2, .ueberschrift {
   z-index: 5;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(ellipse at 50% 40%, rgba(255, 200, 120, 0.45), rgba(255, 150, 60, 0.12) 55%, transparent 80%);
+  background: radial-gradient(ellipse at 50% 78%, rgba(255, 200, 120, 0.45), rgba(255, 150, 60, 0.12) 55%, transparent 80%);
   mix-blend-mode: screen;
   transition: opacity 4s ease-in;
 }
@@ -509,9 +517,9 @@ h1, h2, .ueberschrift {
    weder das Bild noch ein Text Tür oder Truhe verschieben. */
 .buehne {
   /* Ein Maß für Bild und Truhe, damit ihr Verhältnis auf jedem Bildschirm gleich bleibt.
-     Bild + Truhe sind 8.7 * --mass hoch und passen zwischen Schwelle und W20.
-     min(80vw, 20rem) ist die Höhe der Tür. */
-  --mass: clamp(18px, (100dvh + min(80vw, 20rem) - 400px) / 17.4, min(40px, 10.6vw));
+     Bild + Truhe sind 8.7 * --mass hoch und füllen damit genau die Türhöhe,
+     so verdeckt das Bild nie den Text darüber. */
+  --mass: calc(var(--tor-hoehe) / 8.7);
   position: absolute;
   bottom: 0;
   left: 50%;

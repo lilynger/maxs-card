@@ -270,6 +270,26 @@ function wahrnehmungStarten() {
 
       <!-- Nach dem Lösen: Tür in die Dunkelheit -->
       <div v-else class="tor-szene">
+        <!-- Texte stehen über der Tür, übereinander und immer im Layout: so bleibt die Tür stehen -->
+        <div class="tor-texte">
+          <div class="tor-text" :class="{ sichtbar: phase === 'dunkel' }">
+            <p>The last trap falls silent and the door grinds open. Beyond it lies nothing but darkness.</p>
+            <p>Perform a <b>perception check</b>.</p>
+            <button class="knopf" @click="wahrnehmungStarten">Roll Perception</button>
+          </div>
+          <div class="tor-text licht-text" :class="{ sichtbar: phase === 'licht' }">
+            <p>One by one, the torches flare up. You stand in the lost workshop of the master smith.</p>
+          </div>
+          <div class="tor-text" :class="{ sichtbar: phase === 'truhe' }">
+            <p>His last work rests in this chest, waiting for a worthy heir. <b>Tap to open it!</b></p>
+          </div>
+          <div class="tor-text schatz" :class="{ sichtbar: phase === 'schatz' }">
+            <h2>{{ SCHATZ.gruss }}</h2>
+            <p>A forge that needs neither hammer nor flame: the <a class="anleitung" :href="SCHATZ.anleitung" target="_blank" rel="noopener">Bambu Lab P2S</a>. It is yours now, master smith.</p>
+            <button class="knopf" @click="starten">Play again</button>
+          </div>
+        </div>
+
         <div class="tor-platz">
           <div class="tor" aria-label="Stone door">
             <div class="durchgang"></div>
@@ -290,25 +310,6 @@ function wahrnehmungStarten() {
               <span class="korpus"></span>
               <span class="glanz"></span>
             </button>
-          </div>
-        </div>
-        <!-- Alle Texte liegen übereinander und sind immer im Layout: so bleibt die Tür stehen -->
-        <div class="tor-texte">
-          <div class="tor-text" :class="{ sichtbar: phase === 'dunkel' }">
-            <p>The last trap falls silent and the door grinds open. Beyond it lies nothing but darkness.</p>
-            <p>Perform a <b>perception check</b>.</p>
-            <button class="knopf" @click="wahrnehmungStarten">Roll Perception</button>
-          </div>
-          <div class="tor-text licht-text" :class="{ sichtbar: phase === 'licht' }">
-            <p>One by one, the torches flare up. You stand in the lost workshop of the master smith.</p>
-          </div>
-          <div class="tor-text" :class="{ sichtbar: phase === 'truhe' }">
-            <p>His last work rests in this chest, waiting for a worthy heir. <b>Tap to open it!</b></p>
-          </div>
-          <div class="tor-text schatz" :class="{ sichtbar: phase === 'schatz' }">
-            <h2>{{ SCHATZ.gruss }}</h2>
-            <p>A forge that needs neither hammer nor flame: the <a class="anleitung" :href="SCHATZ.anleitung" target="_blank" rel="noopener">Bambu Lab P2S</a>. It is yours now, master smith.</p>
-            <button class="knopf" @click="starten">Play again</button>
           </div>
         </div>
       </div>
