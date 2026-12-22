@@ -516,6 +516,13 @@ html, body {
   transition: opacity 0.8s 2.2s, transform 0.8s 2.2s, visibility 0s 2.2s;
 }
 .schatz.sichtbar { visibility: visible; opacity: 1; transform: none; }
+/* Link zur Bedienungsanleitung im Text */
+.anleitung {
+  padding: 0.4rem 0; /* größere Tippfläche */
+  font-weight: 700;
+  color: var(--gold);
+  text-underline-offset: 0.2em;
+}
 .schatz h2 { font-size: 1.6rem; color: var(--gold); margin-top: 0.4rem; }
 
 /* Ersatzbild, falls kein Foto liegt: ein Drucker aus CSS */
