@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import { LEVEL, SCHATZ, ZUFALL, FALLEN_ANZAHL } from './config.js'
 import { neuesLevel } from './generator.js'
 import W20 from './W20.vue'
+import Fackel from './Fackel.vue'
 
 const N = LEVEL.length
 const FALLEN = ZUFALL ? FALLEN_ANZAHL : LEVEL.join('').split('').filter((c) => c === 'X').length
@@ -221,7 +222,7 @@ function wahrnehmungStarten() {
 
 <template>
   <main class="gruft" :class="[zustand, phase && 'phase-' + phase]">
-    <div class="fackelschein" aria-hidden="true"></div>
+    <Fackel />
     <div class="licht" aria-hidden="true"></div>
 
     <!-- Intro -->

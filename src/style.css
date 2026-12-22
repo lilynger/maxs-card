@@ -45,26 +45,17 @@ body {
   background-blend-mode: multiply;
 }
 
-/* Flackerndes Fackellicht */
+/* Flackerndes Fackellicht, bewegt von Fackel.vue */
+.fackel {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
 .fackelschein {
   position: absolute;
   inset: -20%;
-  pointer-events: none;
   background: radial-gradient(circle at 50% 35%, rgba(255, 170, 80, 0.22), transparent 55%);
-  animation: flackern 2.8s infinite steps(1, end), atmen 6s ease-in-out infinite;
-  mix-blend-mode: screen;
-}
-@keyframes flackern {
-  0%, 100% { opacity: 1; }
-  12% { opacity: 0.82; }
-  20% { opacity: 0.95; }
-  47% { opacity: 0.78; }
-  53% { opacity: 1; }
-  78% { opacity: 0.88; }
-}
-@keyframes atmen {
-  0%, 100% { transform: scale(1) translateY(0); }
-  50% { transform: scale(1.06) translateY(-2%); }
 }
 
 /* ============ Überschriften ============ */
