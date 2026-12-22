@@ -303,6 +303,7 @@ function wahrnehmungStarten() {
           <h2>{{ SCHATZ.gruss }}</h2>
           <p>You looted a <b>Bambu Lab P2S</b> printer!</p>
           <a class="knopf" :href="SCHATZ.anleitung" target="_blank" rel="noopener" :tabindex="truheOffen ? 0 : -1">Open the user manual</a>
+          <button class="knopf nochmal" @click="starten">Play again</button>
         </div>
       </div>
     </div>
