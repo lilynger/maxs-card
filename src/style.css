@@ -408,7 +408,7 @@ html, body {
   display: block;
   width: 160px;
   height: 120px;
-  margin: 2.5rem 0 1rem;
+  margin: 0 0 1rem;
   padding: 0;
   background: none;
   border: 0;
@@ -473,17 +473,50 @@ html, body {
   to { opacity: 1; box-shadow: 0 0 60px 40px rgba(242, 193, 78, 0.6), 0 0 120px 90px rgba(255, 179, 71, 0.25); }
 }
 
-/* Schatz */
-.schatz { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; }
-.schatz img {
-  max-width: min(80vw, 300px);
+/* Bühne: oben ist schon Platz für den Drucker reserviert, daher bleibt
+   die Truhe beim Öffnen genau dort, wo sie ist. */
+.buehne { display: flex; flex-direction: column; align-items: center; }
+.aufzug {
+  position: relative;
+  z-index: 1; /* vor dem aufgeklappten Deckel */
+  width: min(80vw, 300px);
+  aspect-ratio: 2016 / 1488;
+  margin-top: 50px; /* Platz, um den der Drucker über die Truhe hinaus steigt */
+  margin-bottom: -44px; /* Unterkante = Öffnung der Truhe (Oberkante Korpus) */
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  /* unten abschneiden: der Drucker steckt anfangs unsichtbar in der Truhe */
+  clip-path: inset(-80px -80px 0 -80px);
+  pointer-events: none;
+}
+.druckerbild {
+  max-width: 100%;
   border-radius: 8px;
   border: 3px solid var(--gold);
   box-shadow: 0 0 30px rgba(242, 193, 78, 0.5);
+  transform: translateY(105%) scale(0.45);
+  transform-origin: 50% 100%;
+  opacity: 0;
 }
+.buehne.offen .druckerbild { animation: herauskommen 1.8s 0.6s cubic-bezier(0.25, 1.2, 0.4, 1) forwards; }
+@keyframes herauskommen {
+  0% { transform: translateY(105%) scale(0.45); opacity: 1; }
+  100% { transform: translateY(-50px) scale(1); opacity: 1; }
+}
+
+/* Text darunter: von Anfang an im Layout (unsichtbar), damit nichts springt */
+.unten { position: relative; }
+.unten .hinweis { position: absolute; top: 0; left: 0; right: 0; margin: 0; }
+.schatz {
+  display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.8s 2.2s, transform 0.8s 2.2s, visibility 0s 2.2s;
+}
+.schatz.sichtbar { visibility: visible; opacity: 1; transform: none; }
 .schatz h2 { font-size: 1.6rem; color: var(--gold); margin-top: 0.4rem; }
-.schatz-enter-active { transition: opacity 0.8s 0.4s, transform 0.8s 0.4s cubic-bezier(0.2, 1.4, 0.4, 1); }
-.schatz-enter-from { opacity: 0; transform: translateY(30px) scale(0.8); }
 
 /* Ersatzbild, falls kein Foto liegt: ein Drucker aus CSS */
 .drucker {
