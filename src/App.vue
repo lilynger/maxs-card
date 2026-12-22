@@ -3,6 +3,7 @@ import { ref, computed } from 'vue'
 import { LEVEL, SCHATZ, ZUFALL, FALLEN_ANZAHL } from './config.js'
 import { neuesLevel } from './generator.js'
 import W20 from './W20.vue'
+import Fackel from './Fackel.vue'
 
 const N = LEVEL.length
 const FALLEN = ZUFALL ? FALLEN_ANZAHL : LEVEL.join('').split('').filter((c) => c === 'X').length
@@ -41,6 +42,30 @@ const wuerfelHalter = ref(null) // umschließt den W20, damit er nach oben schwe
 const wuerfelStil = ref({})
 const NACH_DEM_WURF = ['licht', 'truhe', 'schatz']
 const truheOffen = ref(false)
+
+// Texte beim Würfeln. Länge beliebig, die Position des Würfels hängt nicht davon ab.
+const WURF_TEXTE = {
+  rettung: {
+    titel: 'A trap! Saving throw!',
+    varianten: {
+      hinweis: 'Tap the die to roll!',
+      geschafft: 'Dodged just in time! The trap is disarmed.',
+      verfehlt: 'Too low …',
+    },
+  },
+  wahrnehmung: {
+    titel: 'Perception check!',
+    varianten: {
+      hinweis: 'Tap the die to roll!',
+      geschafft: 'Nat 20! Your eyes pierce the darkness …',
+    },
+  },
+}
+const wurfVariante = computed(() => {
+  if (!wurf.value?.zahl) return 'hinweis'
+  if (!wurf.value.gelandet) return null // Würfel rollt noch
+  return wurf.value.ok ? 'geschafft' : 'verfehlt'
+})
 const bildFehlt = ref(false)
 
 function starten() {
@@ -178,7 +203,7 @@ function aufsteigen() {
     wuerfelStil.value = { transform: `translateY(${dy}px) scale(0.4)` }
   }
   phase.value = 'licht'
-  setTimeout(() => (phase.value = 'truhe'), 3200)
+  setTimeout(() => (phase.value = 'truhe'), 6000) // Zeit, den Text zum Licht zu lesen
 }
 
 function truheOeffnen() {
@@ -197,7 +222,7 @@ function wahrnehmungStarten() {
 
 <template>
   <main class="gruft" :class="[zustand, phase && 'phase-' + phase]">
-    <div class="fackelschein" aria-hidden="true"></div>
+    <Fackel />
     <div class="licht" aria-hidden="true"></div>
 
     <!-- Intro -->
@@ -246,31 +271,74 @@ function wahrnehmungStarten() {
 
       <!-- Nach dem Lösen: Tür in die Dunkelheit -->
       <div v-else class="tor-szene">
-        <div class="tor" aria-label="Stone door">
-          <div class="durchgang"></div>
-          <div class="fluegel links"></div>
-          <div class="fluegel rechts"></div>
+        <!-- Texte stehen über der Tür, übereinander und immer im Layout: so bleibt die Tür stehen -->
+        <div class="tor-texte">
+          <div class="tor-text" :class="{ sichtbar: phase === 'dunkel' }">
+            <p>The last trap falls silent and the door grinds open. Beyond it lies nothing but darkness.</p>
+            <p>Perform a <b>perception check</b>.</p>
+          </div>
+          <div class="tor-text licht-text" :class="{ sichtbar: phase === 'licht' }">
+            <p>One by one, the torches flare up. You stand in the lost workshop of the master smith.</p>
+          </div>
+          <div class="tor-text" :class="{ sichtbar: phase === 'truhe' }">
+            <p>His last work rests in this chest, waiting for a worthy heir. <b>Tap to open it!</b></p>
+          </div>
+          <div class="tor-text schatz" :class="{ sichtbar: phase === 'schatz' }">
+            <h2>{{ SCHATZ.gruss }}</h2>
+            <p>A forge that needs neither hammer nor flame: the <a class="anleitung" :href="SCHATZ.anleitung" target="_blank" rel="noopener">Bambu Lab P2S</a>. It is yours now, master smith.</p>
+          </div>
         </div>
-        <div v-if="phase === 'dunkel'" class="dunkel-text">
-          <p>Beyond the door lies nothing but darkness.</p>
-          <p>Perform a <b>perception check</b>.</p>
-          <button class="knopf" @click="wahrnehmungStarten">Roll Perception</button>
+
+        <div class="tor-platz">
+          <div class="tor" aria-label="Stone door">
+            <div class="durchgang"></div>
+            <div class="fluegel links"></div>
+            <div class="fluegel rechts"></div>
+          </div>
+          <!-- Die Truhe steht auf der Schwelle, das Bild steigt aus ihr nach oben -->
+          <div v-if="phase === 'truhe' || phase === 'schatz'" class="buehne" :class="{ offen: truheOffen }">
+            <div class="aufzug">
+              <img v-if="!bildFehlt" class="druckerbild" :src="SCHATZ.bild" alt="Bambu Lab P2S 3D printer" @error="bildFehlt = true" />
+              <div v-else class="drucker druckerbild" aria-label="3D printer">
+                <div class="kopf"></div>
+                <div class="bett"></div>
+              </div>
+            </div>
+            <button class="truhe" :class="{ offen: truheOffen }" :disabled="truheOffen" aria-label="Open chest" @click="truheOeffnen">
+              <span class="deckel"></span>
+              <span class="korpus"></span>
+              <span class="glanz"></span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Knöpfe unter der Tür, ebenfalls immer im Layout -->
+        <div class="tor-knoepfe">
+          <button class="knopf" :class="{ sichtbar: phase === 'dunkel' }" @click="wahrnehmungStarten">Roll Perception</button>
+          <button class="knopf nach-schatz" :class="{ sichtbar: phase === 'schatz' }" @click="starten">Play again</button>
         </div>
       </div>
     </section>
 
     <!-- Würfelwurf -->
     <div v-if="wurf" class="overlay wurf" :class="{ aufgestiegen: NACH_DEM_WURF.includes(phase) }">
-      <p class="ueberschrift">{{ wurf.art === 'wahrnehmung' ? 'Perception check!' : 'A trap! Saving throw!' }}</p>
-      <div ref="wuerfelHalter" class="wuerfel-halter" :style="wuerfelStil">
-        <W20 :zahl="wurf.zahl" @geworfen="wuerfeln" @gelandet="gelandet" />
+      <!-- Nur der Würfel bestimmt das Layout; die Texte hängen darüber und verschieben ihn nie -->
+      <div class="wurf-mitte">
+        <div class="ansage">
+          <p class="ueberschrift">{{ WURF_TEXTE[wurf.art].titel }}</p>
+          <!-- Alle Varianten liegen übereinander, sichtbar ist nur eine: so bleibt auch die Überschrift stehen -->
+          <div class="varianten" aria-live="polite">
+            <p
+              v-for="(text, name) in WURF_TEXTE[wurf.art].varianten"
+              :key="name"
+              :class="[name === 'hinweis' ? 'hinweis' : 'urteil', { sichtbar: name === wurfVariante }]"
+            >{{ text }}</p>
+          </div>
+        </div>
+        <div ref="wuerfelHalter" class="wuerfel-halter" :style="wuerfelStil">
+          <W20 :zahl="wurf.zahl" @geworfen="wuerfeln" @gelandet="gelandet" />
+        </div>
       </div>
-      <p v-if="!wurf.zahl" class="hinweis">Tap the die to roll!</p>
-      <p v-if="wurf.gelandet" class="urteil">
-        <template v-if="wurf.art === 'wahrnehmung'">Natural 20! Your eyes pierce the darkness …</template>
-        <template v-else-if="wurf.ok">Dodged just in time! The trap is disarmed.</template>
-        <template v-else>Too low …</template>
-      </p>
     </div>
 
     <!-- Niederlage -->
@@ -278,33 +346,6 @@ function wahrnehmungStarten() {
       <p class="ueberschrift">The crypt has swallowed you.</p>
       <p>But every hero rises again.</p>
       <button class="knopf" @click="starten">Try again</button>
-    </div>
-
-    <!-- Sieg -->
-    <div v-if="phase === 'truhe' || phase === 'schatz'" class="overlay sieg">
-      <!-- Bühne: feste Größe, damit die Truhe beim Öffnen an ihrem Platz bleibt -->
-      <div class="buehne" :class="{ offen: truheOffen }">
-        <div class="aufzug">
-          <img v-if="!bildFehlt" class="druckerbild" :src="SCHATZ.bild" alt="Bambu Lab P2S 3D printer" @error="bildFehlt = true" />
-          <div v-else class="drucker druckerbild" aria-label="3D printer">
-            <div class="kopf"></div>
-            <div class="bett"></div>
-          </div>
-        </div>
-        <button class="truhe" :class="{ offen: truheOffen }" :disabled="truheOffen" aria-label="Open chest" @click="truheOeffnen">
-          <span class="deckel"></span>
-          <span class="korpus"></span>
-          <span class="glanz"></span>
-        </button>
-      </div>
-      <div class="unten">
-        <p v-if="!truheOffen" class="hinweis">Tap the chest to open it!</p>
-        <div class="schatz" :class="{ sichtbar: truheOffen }" :aria-hidden="!truheOffen">
-          <h2>{{ SCHATZ.gruss }}</h2>
-          <p>You looted a <a class="anleitung" :href="SCHATZ.anleitung" target="_blank" rel="noopener" :tabindex="truheOffen ? 0 : -1">Bambu Lab P2S</a> printer!</p>
-          <button class="knopf" @click="starten">Play again</button>
-        </div>
-      </div>
     </div>
   </main>
 </template>

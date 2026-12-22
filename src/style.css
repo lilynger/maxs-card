@@ -8,16 +8,20 @@
   --feuer: #ffb347;
   --glut: #d9531e;
   --gold: #f2c14e;
-  --schrift: Georgia, 'Palatino Linotype', 'Book Antiqua', serif;
+  --schrift: 'Alegreya Sans', 'Trebuchet MS', sans-serif;
+  --schrift-titel: 'Grenze Gotisch', Georgia, serif;
 }
 
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
 
-html, body {
-  height: 100%;
+html, body { height: 100%; }
+
+body {
   background: #0d0b09;
   color: var(--pergament);
   font-family: var(--schrift);
+  font-size: 1.125rem; /* Alegreya Sans läuft klein */
+  font-variant-numeric: lining-nums; /* gleich hohe Ziffern */
   overscroll-behavior: none;
   user-select: none;
 }
@@ -31,6 +35,7 @@ html, body {
   place-items: center;
   padding: 1rem;
   overflow: hidden;
+  overflow: clip; /* anders als hidden auch nicht unsichtbar scrollbar */
   /* Mauerwerk im Hintergrund, nur aus Verläufen */
   background:
     linear-gradient(90deg, transparent 49%, var(--fuge) 49% 51%, transparent 51%) 0 0 / 80px 40px,
@@ -40,26 +45,25 @@ html, body {
   background-blend-mode: multiply;
 }
 
-/* Flackerndes Fackellicht */
+/* Flackerndes Fackellicht, bewegt von Fackel.vue */
+.fackel {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
 .fackelschein {
   position: absolute;
   inset: -20%;
-  pointer-events: none;
   background: radial-gradient(circle at 50% 35%, rgba(255, 170, 80, 0.22), transparent 55%);
-  animation: flackern 2.8s infinite steps(1, end), atmen 6s ease-in-out infinite;
-  mix-blend-mode: screen;
 }
-@keyframes flackern {
-  0%, 100% { opacity: 1; }
-  12% { opacity: 0.82; }
-  20% { opacity: 0.95; }
-  47% { opacity: 0.78; }
-  53% { opacity: 1; }
-  78% { opacity: 0.88; }
-}
-@keyframes atmen {
-  0%, 100% { transform: scale(1) translateY(0); }
-  50% { transform: scale(1.06) translateY(-2%); }
+
+/* ============ Überschriften ============ */
+h1, h2, .ueberschrift {
+  font-family: var(--schrift-titel);
+  font-weight: 700;
+  line-height: 1.1;
+  text-wrap: balance;
 }
 
 /* ============ Knöpfe ============ */
@@ -67,7 +71,8 @@ html, body {
   display: inline-block;
   margin-top: 1.2rem;
   padding: 0.8rem 1.4rem;
-  font: 700 1.1rem var(--schrift);
+  font: 700 1.25rem var(--schrift);
+  font-variant-numeric: lining-nums;
   color: var(--tinte);
   text-decoration: none;
   background: linear-gradient(#ffd77a, #d99a2b);
@@ -109,9 +114,7 @@ html, body {
   to { clip-path: inset(-30px -30px -30px -30px); }
 }
 .schriftrolle h1 {
-  font-size: 1.8rem;
-  font-variant: small-caps;
-  letter-spacing: 0.05em;
+  font-size: 2.6rem;
   margin-bottom: 0.8rem;
 }
 .schriftrolle p { margin: 0.5rem 0; line-height: 1.45; }
@@ -122,7 +125,7 @@ html, body {
 /* ============ Spielfeld ============ */
 .spielfeld {
   position: relative;
-  width: min(94vw, 28rem);
+  width: min(100%, 28rem);
   display: flex;
   flex-direction: column;
   gap: 0.9rem;
@@ -131,7 +134,7 @@ html, body {
 .leiste {
   display: flex;
   justify-content: space-between;
-  font-size: 0.95rem;
+  font-size: 1.1rem;
   text-shadow: 0 0 8px rgba(255, 179, 71, 0.6);
 }
 
@@ -202,8 +205,10 @@ html, body {
   transform: rotateY(180deg);
   background: radial-gradient(circle, #5a4a3a, #2e251d);
   box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8);
+  font-family: var(--schrift); /* Knöpfe erben die Schrift nicht */
+  font-variant-numeric: lining-nums;
   font-weight: 700;
-  font-size: clamp(1rem, 5vw, 1.5rem);
+  font-size: clamp(1.15rem, 5.8vw, 1.75rem);
   text-shadow: 0 0 6px currentColor;
 }
 .z1 .hinten { color: #8fd3ff; }
@@ -245,12 +250,26 @@ html, body {
 }
 @keyframes einblenden { from { opacity: 0; } }
 .ueberschrift {
-  font-size: 1.5rem;
-  font-variant: small-caps;
+  font-size: 2.1rem;
   color: var(--feuer);
   text-shadow: 0 0 12px var(--glut);
 }
-.urteil { font-size: 1.15rem; animation: einblenden 0.4s both; }
+.urteil { font-size: 1.3rem; }
+
+/* Würfel genau in der Mitte; die Texte sind absolut darüber verankert */
+.wurf-mitte { position: relative; width: 100%; }
+.ansage {
+  position: absolute;
+  bottom: 100%;
+  left: 0; right: 0;
+  max-height: calc(50dvh - 125px); /* Platz über dem Würfel; längerer Text scrollt */
+  overflow-y: auto;
+  padding: 0.8rem 0.5rem 0;
+  transition: opacity 0.8s;
+}
+.varianten { display: grid; margin-top: 0.5rem; }
+.varianten p { grid-area: 1 / 1; visibility: hidden; text-wrap: balance; }
+.varianten p.sichtbar { visibility: visible; animation: einblenden 0.4s both; }
 
 /* W20: echtes Ikosaeder (SVG, siehe W20.vue), der Würfel ist der Knopf */
 .w20 {
@@ -271,7 +290,8 @@ html, body {
 .w20.liegt { filter: drop-shadow(0 0 28px var(--gold)); }
 .w20 svg { width: 100%; height: 100%; overflow: visible; }
 .w20 text {
-  font: 700 13px var(--schrift);
+  font: 700 15px var(--schrift);
+  font-variant-numeric: lining-nums;
   fill: var(--tinte);
   pointer-events: none;
 }
@@ -279,7 +299,7 @@ html, body {
 @keyframes lockruf {
   50% { filter: drop-shadow(0 0 30px var(--feuer)); }
 }
-.hinweis { font-size: 1.05rem; opacity: 0.85; animation: einblenden 0.4s both; }
+.hinweis { font-size: 1.2rem; opacity: 0.85; animation: einblenden 0.4s both; }
 
 /* ============ Sieg: Platten zerfallen ============ */
 .raster.aufloesen { animation: rahmen-weg 0.7s 1.1s ease-in forwards; }
@@ -296,16 +316,23 @@ html, body {
 
 /* ============ Die Tür in die Dunkelheit ============ */
 .tor-szene {
+  /* Die Tür steht unten, darunter nur die Zeile für Knöpfe; auf niedrigen Bildschirmen wird sie
+     kleiner, damit W20, Text und Knopf Platz haben. */
+  --tor-hoehe: clamp(200px, 100dvh - 368px, min(80vw, 20rem));
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.2rem;
-  padding-top: 1.5rem;
+  justify-content: flex-end;
+  gap: calc(18px + 1.5rem); /* 18px ragt der Torbogen nach oben, 1.5rem Abstand zum Text */
+  min-height: 100dvh;
+  margin: -1rem 0; /* Rand von .gruft ausgleichen */
+  /* oben Platz für den kleinen W20; unten ab 670px Bildschirmhöhe zunehmend mehr Luft */
+  padding: 105px 0 clamp(14px, 14px + (100dvh - 670px) * 0.4, 72px);
   text-align: center;
 }
 .tor {
   position: relative;
-  width: min(60vw, 15rem);
+  height: var(--tor-hoehe);
   aspect-ratio: 3 / 4;
   perspective: 900px;
   animation: tor-erscheinen 1s ease-out both;
@@ -360,8 +387,19 @@ html, body {
 @keyframes oeffnen-links { to { transform: rotateY(-105deg); } }
 @keyframes oeffnen-rechts { to { transform: rotateY(105deg); } }
 
-.dunkel-text { max-width: 22rem; animation: einblenden 0.6s both; }
-.dunkel-text p { margin: 0.35rem 0; line-height: 1.45; }
+.tor-platz { position: relative; }
+.tor-texte {
+  position: relative;
+  z-index: 6; /* über dem Lichtschein */
+  display: grid;
+  align-items: end; /* kurze Texte stehen direkt über der Tür */
+  max-width: 22rem;
+}
+.tor-text { grid-area: 1 / 1; visibility: hidden; text-wrap: balance; }
+.tor-text.sichtbar { visibility: visible; animation: einblenden 0.6s both; }
+.licht-text.sichtbar { animation: einblenden 1s 1s both; } /* erst wird es hell */
+.tor-text p, .tor-text h2 { text-shadow: 0 0 6px #000, 0 1px 2px #000; }
+.tor-text p { margin: 0.35rem 0; line-height: 1.45; }
 
 /* Sobald die Tür offen ist, wird es dunkler */
 .gruft.phase-dunkel .fackelschein,
@@ -378,9 +416,7 @@ html, body {
   background: transparent;
   pointer-events: none;
 }
-.overlay.wurf .ueberschrift, .overlay.wurf .urteil { transition: opacity 0.8s; }
-.overlay.wurf.aufgestiegen .ueberschrift,
-.overlay.wurf.aufgestiegen .urteil { opacity: 0; }
+.overlay.wurf.aufgestiegen .ansage { opacity: 0; }
 
 .licht {
   position: absolute;
@@ -388,7 +424,7 @@ html, body {
   z-index: 5;
   pointer-events: none;
   opacity: 0;
-  background: radial-gradient(ellipse at 50% 40%, rgba(255, 200, 120, 0.45), rgba(255, 150, 60, 0.12) 55%, transparent 80%);
+  background: radial-gradient(ellipse at 50% 78%, rgba(255, 190, 110, 0.24), rgba(255, 150, 60, 0.06) 55%, transparent 80%);
   mix-blend-mode: screen;
   transition: opacity 4s ease-in;
 }
@@ -396,73 +432,88 @@ html, body {
 .gruft.phase-truhe .licht,
 .gruft.phase-schatz .licht { opacity: 1; }
 
-.overlay.sieg {
-  padding-top: 110px; /* Platz für den kleinen W20 oben */
-  overflow-y: auto;
-  background: rgba(8, 6, 4, 0.45);
-}
-
-/* ============ Truhe (reines CSS) ============ */
+/* ============ Truhe (reines CSS) ============
+   Alle Maße in em (1em = 40px bei voller Größe), damit sie mit --mass schrumpft. */
 .truhe {
   position: relative;
   display: block;
-  width: 160px;
-  height: 120px;
-  margin: 0 0 1rem;
+  font-size: var(--mass);
+  width: 4em;
+  height: 3em;
+  margin: 0;
   padding: 0;
   background: none;
   border: 0;
   cursor: pointer;
-  perspective: 500px;
+  perspective: 12.5em;
   animation: truhe-erscheinen 1.4s ease-out both;
 }
 .truhe:disabled { cursor: default; }
 .truhe > span { display: block; }
 @keyframes truhe-erscheinen {
-  from { opacity: 0; scale: 0.6; filter: blur(6px) brightness(0); }
+  from { opacity: 0; scale: 0.6; filter: blur(0.15em) brightness(0); }
 }
 .korpus {
   position: absolute;
-  inset: 40px 0 0 0;
+  z-index: 1; /* vor dem Leuchten, das aus dem Inneren kommt */
+  inset: 1em 0 0 0;
   background:
     linear-gradient(90deg, transparent 12%, #7a5a20 12% 18%, transparent 18% 82%, #7a5a20 82% 88%, transparent 88%),
-    repeating-linear-gradient(0deg, #6b3f1d 0 14px, #5a3317 14px 16px);
-  border: 4px solid #3a220e;
-  border-radius: 0 0 8px 8px;
+    repeating-linear-gradient(0deg, #6b3f1d 0 0.35em, #5a3317 0.35em 0.4em);
+  border: 0.1em solid #3a220e;
+  border-radius: 0 0 0.2em 0.2em;
 }
 .korpus::after { /* Schloss */
   content: '';
   position: absolute;
-  top: -6px; left: 50%;
-  width: 20px; height: 24px;
+  top: -0.15em; left: 50%;
+  width: 0.5em; height: 0.6em;
   transform: translateX(-50%);
   background: var(--gold);
-  border-radius: 3px 3px 8px 8px;
-  box-shadow: inset 0 -6px 0 #b07d1a;
+  border-radius: 0.075em 0.075em 0.2em 0.2em;
+  box-shadow: inset 0 -0.15em 0 #b07d1a;
 }
 .deckel {
   position: absolute;
   inset: 0 0 auto 0;
-  height: 48px;
+  height: 1.2em;
   z-index: 2;
-  background: repeating-linear-gradient(90deg, #7a4a22 0 26px, #5a3317 26px 28px);
-  border: 4px solid #3a220e;
-  border-radius: 80px 80px 4px 4px / 40px 40px 4px 4px;
+  background: repeating-linear-gradient(90deg, #7a4a22 0 0.65em, #5a3317 0.65em 0.7em);
+  border: 0.1em solid #3a220e;
+  border-radius: 2em 2em 0.1em 0.1em / 1em 1em 0.1em 0.1em;
   transform-origin: 50% 100%;
-  transition: transform 0.9s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 /* Geschlossen: der Deckel ruckelt immer wieder, als wolle die Truhe geöffnet werden */
 .truhe:not(.offen) .deckel { animation: ruetteln 2.2s 1.4s infinite; }
 @keyframes ruetteln {
   0%, 24%, 100% { transform: none; }
-  4%, 12%, 20% { transform: rotate(-3deg) translateY(-4px); }
-  8%, 16% { transform: rotate(3deg) translateY(-2px); }
+  4%, 12%, 20% { transform: rotate(-3deg) translateY(-0.1em); }
+  8%, 16% { transform: rotate(3deg) translateY(-0.05em); }
 }
-.truhe.offen .deckel { transform: rotateX(115deg) translateY(-6px); }
+/* Offen: der Deckel klappt nach hinten. Seine Vorderkante wandert nach oben, dahinter
+   wird die Innenseite sichtbar, die hinter dem Korpus aufrecht stehen bleibt. */
+.truhe.offen .deckel { transform-origin: 50% 0; animation: aufklappen 0.7s ease-in-out both; }
+@keyframes aufklappen {
+  from { transform: none; filter: none; }
+  to { transform: scaleY(0); filter: brightness(1.4); }
+}
+.truhe::before { /* Innenseite des Deckels */
+  content: '';
+  position: absolute;
+  inset: 0 0.12em auto; /* weiter hinten, daher etwas schmaler */
+  height: 1.25em;
+  background:
+    linear-gradient(0deg, #0d0703 18%, transparent 75%),
+    repeating-linear-gradient(90deg, #4a2a12 0 0.65em, #35200d 0.65em 0.7em);
+  border: 0.1em solid #3a220e;
+  border-radius: 2em 2em 0.1em 0.1em / 1em 1em 0.1em 0.1em;
+  visibility: hidden;
+}
+.truhe.offen::before { visibility: visible; }
 .glanz {
   position: absolute;
-  left: 50%; top: 40px;
-  width: 10px; height: 10px;
+  left: 50%; top: 1em;
+  width: 0.25em; height: 0.25em;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: var(--gold);
@@ -470,24 +521,37 @@ html, body {
 }
 .truhe.offen .glanz { animation: strahlen 1.2s 0.3s forwards; }
 @keyframes strahlen {
-  to { opacity: 1; box-shadow: 0 0 60px 40px rgba(242, 193, 78, 0.6), 0 0 120px 90px rgba(255, 179, 71, 0.25); }
+  to { opacity: 1; box-shadow: 0 0 1.5em 1em rgba(242, 193, 78, 0.6), 0 0 3em 2.25em rgba(255, 179, 71, 0.25); }
 }
 
-/* Bühne: oben ist schon Platz für den Drucker reserviert, daher bleibt
-   die Truhe beim Öffnen genau dort, wo sie ist. */
-.buehne { display: flex; flex-direction: column; align-items: center; }
+/* Bühne: steht auf der Türschwelle und belegt keinen Platz im Layout, daher kann
+   weder das Bild noch ein Text Tür oder Truhe verschieben. */
+.buehne {
+  /* Ein Maß für Bild und Truhe, damit ihr Verhältnis auf jedem Bildschirm gleich bleibt.
+     Bild + Truhe sind 8.7 * --mass hoch und füllen damit genau die Türhöhe,
+     so verdeckt das Bild nie den Text darüber. */
+  --mass: calc(var(--tor-hoehe) / 8.7);
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  z-index: 6; /* über dem Lichtschein */
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
 .aufzug {
   position: relative;
   z-index: 1; /* vor dem aufgeklappten Deckel */
-  width: min(80vw, 300px);
+  width: calc(var(--mass) * 7.5);
   aspect-ratio: 2016 / 1488;
-  margin-top: 50px; /* Platz, um den der Drucker über die Truhe hinaus steigt */
-  margin-bottom: -44px; /* Unterkante = Öffnung der Truhe (Oberkante Korpus) */
+  margin-top: calc(var(--mass) * 1.25); /* Platz, um den der Drucker über die Truhe hinaus steigt */
+  margin-bottom: calc(var(--mass) * -1.1); /* Unterkante = Öffnung der Truhe (Oberkante Korpus) */
   display: flex;
   align-items: flex-end;
   justify-content: center;
   /* unten abschneiden: der Drucker steckt anfangs unsichtbar in der Truhe */
-  clip-path: inset(-80px -80px 0 -80px);
+  clip-path: inset(-80px -80px calc(var(--mass) * 0.1) -80px); /* genau an der Oberkante des Korpus */
   pointer-events: none;
 }
 .druckerbild {
@@ -495,27 +559,25 @@ html, body {
   border-radius: 8px;
   border: 3px solid var(--gold);
   box-shadow: 0 0 30px rgba(242, 193, 78, 0.5);
-  transform: translateY(105%) scale(0.45);
+  transform: translateY(calc(var(--mass) * 2.6)) scale(0.45);
   transform-origin: 50% 100%;
   opacity: 0;
 }
-.buehne.offen .druckerbild { animation: herauskommen 1.8s 0.6s cubic-bezier(0.25, 1.2, 0.4, 1) forwards; }
+.buehne.offen .druckerbild { animation: herauskommen 2.4s 0.6s both; }
+/* Erst schmaler als die Truhe herausschweben, dann über ihr groß werden */
 @keyframes herauskommen {
-  0% { transform: translateY(105%) scale(0.45); opacity: 1; }
-  100% { transform: translateY(-50px) scale(1); opacity: 1; }
+  0% { transform: translateY(calc(var(--mass) * 2.6)) scale(0.45); opacity: 1; animation-timing-function: ease-out; }
+  50% { transform: translateY(calc(var(--mass) * -0.2)) scale(0.45); opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 0.3, 1.15); }
+  100% { transform: translateY(calc(var(--mass) * -1.25)) scale(1); opacity: 1; }
 }
 
-/* Text darunter: von Anfang an im Layout (unsichtbar), damit nichts springt */
-.unten { position: relative; }
-.unten .hinweis { position: absolute; top: 0; left: 0; right: 0; margin: 0; }
-.schatz {
-  display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
-  visibility: hidden;
-  opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.8s 2.2s, transform 0.8s 2.2s, visibility 0s 2.2s;
-}
-.schatz.sichtbar { visibility: visible; opacity: 1; transform: none; }
+/* Knopfzeile unter der Tür: Platz ist immer reserviert */
+.tor-knoepfe { position: relative; z-index: 6; display: grid; justify-items: center; margin-top: -12px; /* Schwelle ragt nur 6px nach unten: auch hier 1.5rem Abstand */ }
+.tor-knoepfe .knopf { grid-area: 1 / 1; margin: 0; visibility: hidden; }
+.tor-knoepfe .knopf.sichtbar { visibility: visible; animation: einblenden 0.6s both; }
+
+/* Schatztext und Knopf erscheinen erst, wenn das Bild oben ist */
+.schatz.sichtbar, .tor-knoepfe .nach-schatz.sichtbar { animation: einblenden 0.8s 2.8s both; }
 /* Link zur Bedienungsanleitung im Text */
 .anleitung {
   padding: 0.4rem 0; /* größere Tippfläche */
@@ -523,7 +585,8 @@ html, body {
   color: var(--gold);
   text-underline-offset: 0.2em;
 }
-.schatz h2 { font-size: 1.6rem; color: var(--gold); margin-top: 0.4rem; }
+.schatz p { line-height: 1.3; }
+.schatz h2 { font-size: min(2.2rem, 9.2vw); color: var(--gold); }
 
 /* Ersatzbild, falls kein Foto liegt: ein Drucker aus CSS */
 .drucker {
