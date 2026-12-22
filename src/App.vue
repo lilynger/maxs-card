@@ -134,8 +134,8 @@ function wuerfeln() {
   }
   const zahl = 1 + Math.floor(Math.random() * 20)
   wurf.value.zahl = zahl
-  // Jede Falle hat ihren eigenen Rettungswurf; 10 oder weniger heißt verloren
-  wurf.value.ok = zahl > 10
+  // Jede Falle hat ihren eigenen Rettungswurf; unter 10 heißt verloren
+  wurf.value.ok = zahl >= 10
 }
 
 function gelandet() {
@@ -207,7 +207,7 @@ function wahrnehmungStarten() {
       <ul>
         <li><b>🔥 Tap:</b> Reveal a tile. Its rune shows how many traps it touches.</li>
         <li><b>🛡 Long press:</b> Place a shield on a suspected trap (or remove it again).</li>
-        <li>Step into a trap and you roll a D20. On 11 or higher you survive, on 10 or lower the crypt claims you. Every trap grants a new saving throw.</li>
+        <li>Step into a trap and you roll a D20. On 10 or higher you survive, on 9 or lower the crypt claims you.</li>
       </ul>
       <p class="tipp">Use your wits, adventurer.</p>
       <button class="knopf" @click="starten">Enter the crypt</button>
