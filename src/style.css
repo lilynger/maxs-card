@@ -335,7 +335,8 @@ h1, h2, .ueberschrift {
   gap: calc(18px + 1.5rem); /* 18px ragt der Torbogen nach oben, 1.5rem Abstand zum Text */
   min-height: 100dvh;
   margin: -1rem 0; /* Rand von .gruft ausgleichen */
-  padding: 105px 0 14px; /* oben Platz für den kleinen W20 */
+  /* oben Platz für den kleinen W20; unten ab 670px Bildschirmhöhe zunehmend mehr Luft */
+  padding: 105px 0 clamp(14px, 14px + (100dvh - 670px) * 0.4, 72px);
   text-align: center;
 }
 .tor {
