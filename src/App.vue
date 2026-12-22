@@ -202,7 +202,7 @@ function aufsteigen() {
     wuerfelStil.value = { transform: `translateY(${dy}px) scale(0.4)` }
   }
   phase.value = 'licht'
-  setTimeout(() => (phase.value = 'truhe'), 3200)
+  setTimeout(() => (phase.value = 'truhe'), 6000) // Zeit, den Text zum Licht zu lesen
 }
 
 function truheOeffnen() {
@@ -275,10 +275,16 @@ function wahrnehmungStarten() {
           <div class="fluegel links"></div>
           <div class="fluegel rechts"></div>
         </div>
-        <div v-if="phase === 'dunkel'" class="dunkel-text">
-          <p>Beyond the door lies nothing but darkness.</p>
-          <p>Perform a <b>perception check</b>.</p>
-          <button class="knopf" @click="wahrnehmungStarten">Roll Perception</button>
+        <!-- Beide Texte liegen übereinander und sind immer im Layout: so bleibt die Tür stehen -->
+        <div class="tor-texte">
+          <div class="tor-text" :class="{ sichtbar: phase === 'dunkel' }">
+            <p>The last trap falls silent and the door grinds open. Beyond it lies nothing but darkness.</p>
+            <p>Perform a <b>perception check</b>.</p>
+            <button class="knopf" @click="wahrnehmungStarten">Roll Perception</button>
+          </div>
+          <div class="tor-text licht-text" :class="{ sichtbar: phase === 'licht' }">
+            <p>One by one, the torches flare up. You stand in the lost workshop of the master smith.</p>
+          </div>
         </div>
       </div>
     </section>
@@ -323,7 +329,7 @@ function wahrnehmungStarten() {
           </div>
         </div>
         <div class="truhe-platz">
-          <p v-if="!truheOffen" class="hinweis">Tap the chest to open it!</p>
+          <p v-if="!truheOffen" class="hinweis">His last work rests in this chest, waiting for a worthy heir. <b>Tap to open it!</b></p>
           <button class="truhe" :class="{ offen: truheOffen }" :disabled="truheOffen" aria-label="Open chest" @click="truheOeffnen">
             <span class="deckel"></span>
             <span class="korpus"></span>
@@ -334,7 +340,7 @@ function wahrnehmungStarten() {
       <div class="unten">
         <div class="schatz" :class="{ sichtbar: truheOffen }" :aria-hidden="!truheOffen">
           <h2>{{ SCHATZ.gruss }}</h2>
-          <p>You looted a <a class="anleitung" :href="SCHATZ.anleitung" target="_blank" rel="noopener" :tabindex="truheOffen ? 0 : -1">Bambu Lab P2S</a> printer!</p>
+          <p>A forge that needs neither hammer nor flame: the <a class="anleitung" :href="SCHATZ.anleitung" target="_blank" rel="noopener" :tabindex="truheOffen ? 0 : -1">Bambu Lab P2S</a>. It is yours now, master smith.</p>
           <button class="knopf" @click="starten">Play again</button>
         </div>
       </div>
