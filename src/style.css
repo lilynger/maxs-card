@@ -8,17 +8,20 @@
   --feuer: #ffb347;
   --glut: #d9531e;
   --gold: #f2c14e;
-  --schrift: Georgia, 'Palatino Linotype', 'Book Antiqua', serif;
-  --schrift-titel: 'Grenze Gotisch', var(--schrift);
+  --schrift: 'Alegreya Sans', 'Trebuchet MS', sans-serif;
+  --schrift-titel: 'Grenze Gotisch', Georgia, serif;
 }
 
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
 
-html, body {
-  height: 100%;
+html, body { height: 100%; }
+
+body {
   background: #0d0b09;
   color: var(--pergament);
   font-family: var(--schrift);
+  font-size: 1.125rem; /* Alegreya Sans läuft klein */
+  font-variant-numeric: lining-nums; /* gleich hohe Ziffern */
   overscroll-behavior: none;
   user-select: none;
 }
@@ -76,7 +79,8 @@ h1, h2, .ueberschrift {
   display: inline-block;
   margin-top: 1.2rem;
   padding: 0.8rem 1.4rem;
-  font: 700 1.1rem var(--schrift);
+  font: 700 1.25rem var(--schrift);
+  font-variant-numeric: lining-nums;
   color: var(--tinte);
   text-decoration: none;
   background: linear-gradient(#ffd77a, #d99a2b);
@@ -138,7 +142,7 @@ h1, h2, .ueberschrift {
 .leiste {
   display: flex;
   justify-content: space-between;
-  font-size: 0.95rem;
+  font-size: 1.1rem;
   text-shadow: 0 0 8px rgba(255, 179, 71, 0.6);
 }
 
@@ -209,8 +213,10 @@ h1, h2, .ueberschrift {
   transform: rotateY(180deg);
   background: radial-gradient(circle, #5a4a3a, #2e251d);
   box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8);
+  font-family: var(--schrift); /* Knöpfe erben die Schrift nicht */
+  font-variant-numeric: lining-nums;
   font-weight: 700;
-  font-size: clamp(1rem, 5vw, 1.5rem);
+  font-size: clamp(1.15rem, 5.8vw, 1.75rem);
   text-shadow: 0 0 6px currentColor;
 }
 .z1 .hinten { color: #8fd3ff; }
@@ -256,7 +262,7 @@ h1, h2, .ueberschrift {
   color: var(--feuer);
   text-shadow: 0 0 12px var(--glut);
 }
-.urteil { font-size: 1.15rem; animation: einblenden 0.4s both; }
+.urteil { font-size: 1.3rem; animation: einblenden 0.4s both; }
 
 /* W20: echtes Ikosaeder (SVG, siehe W20.vue), der Würfel ist der Knopf */
 .w20 {
@@ -277,7 +283,8 @@ h1, h2, .ueberschrift {
 .w20.liegt { filter: drop-shadow(0 0 28px var(--gold)); }
 .w20 svg { width: 100%; height: 100%; overflow: visible; }
 .w20 text {
-  font: 700 13px var(--schrift);
+  font: 700 15px var(--schrift);
+  font-variant-numeric: lining-nums;
   fill: var(--tinte);
   pointer-events: none;
 }
@@ -285,7 +292,7 @@ h1, h2, .ueberschrift {
 @keyframes lockruf {
   50% { filter: drop-shadow(0 0 30px var(--feuer)); }
 }
-.hinweis { font-size: 1.05rem; opacity: 0.85; animation: einblenden 0.4s both; }
+.hinweis { font-size: 1.2rem; opacity: 0.85; animation: einblenden 0.4s both; }
 
 /* ============ Sieg: Platten zerfallen ============ */
 .raster.aufloesen { animation: rahmen-weg 0.7s 1.1s ease-in forwards; }
