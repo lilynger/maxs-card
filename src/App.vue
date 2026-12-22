@@ -275,7 +275,6 @@ function wahrnehmungStarten() {
           <div class="tor-text" :class="{ sichtbar: phase === 'dunkel' }">
             <p>The last trap falls silent and the door grinds open. Beyond it lies nothing but darkness.</p>
             <p>Perform a <b>perception check</b>.</p>
-            <button class="knopf" @click="wahrnehmungStarten">Roll Perception</button>
           </div>
           <div class="tor-text licht-text" :class="{ sichtbar: phase === 'licht' }">
             <p>One by one, the torches flare up. You stand in the lost workshop of the master smith.</p>
@@ -286,7 +285,6 @@ function wahrnehmungStarten() {
           <div class="tor-text schatz" :class="{ sichtbar: phase === 'schatz' }">
             <h2>{{ SCHATZ.gruss }}</h2>
             <p>A forge that needs neither hammer nor flame: the <a class="anleitung" :href="SCHATZ.anleitung" target="_blank" rel="noopener">Bambu Lab P2S</a>. It is yours now, master smith.</p>
-            <button class="knopf" @click="starten">Play again</button>
           </div>
         </div>
 
@@ -311,6 +309,12 @@ function wahrnehmungStarten() {
               <span class="glanz"></span>
             </button>
           </div>
+        </div>
+
+        <!-- Knöpfe unter der Tür, ebenfalls immer im Layout -->
+        <div class="tor-knoepfe">
+          <button class="knopf" :class="{ sichtbar: phase === 'dunkel' }" @click="wahrnehmungStarten">Roll Perception</button>
+          <button class="knopf nach-schatz" :class="{ sichtbar: phase === 'schatz' }" @click="starten">Play again</button>
         </div>
       </div>
     </section>

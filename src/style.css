@@ -325,8 +325,8 @@ h1, h2, .ueberschrift {
 
 /* ============ Die Tür in die Dunkelheit ============ */
 .tor-szene {
-  /* Die Tür steht am unteren Bildschirmrand; auf niedrigen Bildschirmen wird sie
-     kleiner, damit darüber W20, Text und Knopf Platz haben. */
+  /* Die Tür steht unten, darunter nur die Zeile für Knöpfe; auf niedrigen Bildschirmen wird sie
+     kleiner, damit W20, Text und Knopf Platz haben. */
   --tor-hoehe: clamp(200px, 100dvh - 340px, min(80vw, 20rem));
   display: flex;
   flex-direction: column;
@@ -335,7 +335,7 @@ h1, h2, .ueberschrift {
   gap: calc(18px + 0.8rem); /* 18px ragt der Torbogen nach oben */
   min-height: 100dvh;
   margin: -1rem 0; /* Rand von .gruft ausgleichen */
-  padding: 105px 0 6px; /* oben Platz für den kleinen W20, unten für die Schwelle */
+  padding: 105px 0 14px; /* oben Platz für den kleinen W20 */
   text-align: center;
 }
 .tor {
@@ -558,8 +558,13 @@ h1, h2, .ueberschrift {
   100% { transform: translateY(calc(var(--mass) * -1.25)) scale(1); opacity: 1; }
 }
 
-/* Schatztext erscheint erst, wenn das Bild oben ist */
-.schatz.sichtbar { animation: einblenden 0.8s 2.2s both; }
+/* Knopfzeile unter der Tür: Platz ist immer reserviert */
+.tor-knoepfe { position: relative; z-index: 6; display: grid; justify-items: center; margin-top: -1rem; }
+.tor-knoepfe .knopf { grid-area: 1 / 1; margin: 0; visibility: hidden; }
+.tor-knoepfe .knopf.sichtbar { visibility: visible; animation: einblenden 0.6s both; }
+
+/* Schatztext und Knopf erscheinen erst, wenn das Bild oben ist */
+.schatz.sichtbar, .tor-knoepfe .nach-schatz.sichtbar { animation: einblenden 0.8s 2.2s both; }
 /* Link zur Bedienungsanleitung im Text */
 .anleitung {
   padding: 0.4rem 0; /* größere Tippfläche */
@@ -568,7 +573,6 @@ h1, h2, .ueberschrift {
   text-underline-offset: 0.2em;
 }
 .schatz p { line-height: 1.3; }
-.schatz .knopf { margin-top: 0.6rem; }
 .schatz h2 { font-size: min(2.2rem, 9.2vw); color: var(--gold); }
 
 /* Ersatzbild, falls kein Foto liegt: ein Drucker aus CSS */
