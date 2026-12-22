@@ -508,7 +508,9 @@ h1, h2, .ueberschrift {
 .aufzug {
   position: relative;
   z-index: 1; /* vor dem aufgeklappten Deckel */
-  width: min(80vw, 300px);
+  /* Auf niedrigen Bildschirmen kleiner: 450px brauchen W20, Truhe, Text und Knopf,
+     der Rest der Höhe gehört dem Bild (Breite = Höhe * Seitenverhältnis) */
+  width: clamp(120px, (100dvh - 450px) * 2016 / 1488, min(80vw, 300px));
   aspect-ratio: 2016 / 1488;
   margin-top: 50px; /* Platz, um den der Drucker über die Truhe hinaus steigt */
   margin-bottom: -44px; /* Unterkante = Öffnung der Truhe (Oberkante Korpus) */
@@ -559,7 +561,7 @@ h1, h2, .ueberschrift {
   color: var(--gold);
   text-underline-offset: 0.2em;
 }
-.schatz h2 { font-size: 2.2rem; color: var(--gold); margin-top: 0.4rem; }
+.schatz h2 { font-size: min(2.2rem, 9.2vw); color: var(--gold); margin-top: 0.4rem; }
 
 /* Ersatzbild, falls kein Foto liegt: ein Drucker aus CSS */
 .drucker {
