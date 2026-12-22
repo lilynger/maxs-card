@@ -9,6 +9,7 @@
   --glut: #d9531e;
   --gold: #f2c14e;
   --schrift: Georgia, 'Palatino Linotype', 'Book Antiqua', serif;
+  --schrift-titel: 'Grenze Gotisch', var(--schrift);
 }
 
 * { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
@@ -62,6 +63,14 @@ html, body {
   50% { transform: scale(1.06) translateY(-2%); }
 }
 
+/* ============ Überschriften ============ */
+h1, h2, .ueberschrift {
+  font-family: var(--schrift-titel);
+  font-weight: 700;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+
 /* ============ Knöpfe ============ */
 .knopf {
   display: inline-block;
@@ -109,9 +118,7 @@ html, body {
   to { clip-path: inset(-30px -30px -30px -30px); }
 }
 .schriftrolle h1 {
-  font-size: 1.8rem;
-  font-variant: small-caps;
-  letter-spacing: 0.05em;
+  font-size: 2.6rem;
   margin-bottom: 0.8rem;
 }
 .schriftrolle p { margin: 0.5rem 0; line-height: 1.45; }
@@ -245,8 +252,7 @@ html, body {
 }
 @keyframes einblenden { from { opacity: 0; } }
 .ueberschrift {
-  font-size: 1.5rem;
-  font-variant: small-caps;
+  font-size: 2.1rem;
   color: var(--feuer);
   text-shadow: 0 0 12px var(--glut);
 }
@@ -523,7 +529,7 @@ html, body {
   color: var(--gold);
   text-underline-offset: 0.2em;
 }
-.schatz h2 { font-size: 1.6rem; color: var(--gold); margin-top: 0.4rem; }
+.schatz h2 { font-size: 2.2rem; color: var(--gold); margin-top: 0.4rem; }
 
 /* Ersatzbild, falls kein Foto liegt: ein Drucker aus CSS */
 .drucker {
