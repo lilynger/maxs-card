@@ -516,14 +516,12 @@ html, body {
   transition: opacity 0.8s 2.2s, transform 0.8s 2.2s, visibility 0s 2.2s;
 }
 .schatz.sichtbar { visibility: visible; opacity: 1; transform: none; }
-/* Zweitrangig neben dem Knopf zur Anleitung */
-.knopf.nochmal {
-  margin-top: 0.5rem;
-  padding: 0.6rem 1.2rem;
-  font-size: 1rem;
+/* Link zur Bedienungsanleitung im Text */
+.anleitung {
+  padding: 0.4rem 0; /* größere Tippfläche */
+  font-weight: 700;
   color: var(--gold);
-  background: rgba(8, 6, 4, 0.6);
-  box-shadow: none;
+  text-underline-offset: 0.2em;
 }
 .schatz h2 { font-size: 1.6rem; color: var(--gold); margin-top: 0.4rem; }
 

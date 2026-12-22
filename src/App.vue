@@ -301,9 +301,8 @@ function wahrnehmungStarten() {
         <p v-if="!truheOffen" class="hinweis">Tap the chest to open it!</p>
         <div class="schatz" :class="{ sichtbar: truheOffen }" :aria-hidden="!truheOffen">
           <h2>{{ SCHATZ.gruss }}</h2>
-          <p>You looted a <b>Bambu Lab P2S</b> printer!</p>
-          <a class="knopf" :href="SCHATZ.anleitung" target="_blank" rel="noopener" :tabindex="truheOffen ? 0 : -1">Open the user manual</a>
-          <button class="knopf nochmal" @click="starten">Play again</button>
+          <p>You looted a <a class="anleitung" :href="SCHATZ.anleitung" target="_blank" rel="noopener" :tabindex="truheOffen ? 0 : -1">Bambu Lab P2S</a> printer!</p>
+          <button class="knopf" @click="starten">Play again</button>
         </div>
       </div>
     </div>
