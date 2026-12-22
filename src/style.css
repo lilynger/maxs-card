@@ -435,52 +435,54 @@ h1, h2, .ueberschrift {
   background: rgba(8, 6, 4, 0.45);
 }
 
-/* ============ Truhe (reines CSS) ============ */
+/* ============ Truhe (reines CSS) ============
+   Alle Maße in em (1em = 40px bei voller Größe), damit sie mit --mass schrumpft. */
 .truhe {
   position: relative;
   display: block;
-  width: 160px;
-  height: 120px;
+  font-size: var(--mass);
+  width: 4em;
+  height: 3em;
   margin: 0 0 1rem;
   padding: 0;
   background: none;
   border: 0;
   cursor: pointer;
-  perspective: 500px;
+  perspective: 12.5em;
   animation: truhe-erscheinen 1.4s ease-out both;
 }
 .truhe:disabled { cursor: default; }
 .truhe > span { display: block; }
 @keyframes truhe-erscheinen {
-  from { opacity: 0; scale: 0.6; filter: blur(6px) brightness(0); }
+  from { opacity: 0; scale: 0.6; filter: blur(0.15em) brightness(0); }
 }
 .korpus {
   position: absolute;
-  inset: 40px 0 0 0;
+  inset: 1em 0 0 0;
   background:
     linear-gradient(90deg, transparent 12%, #7a5a20 12% 18%, transparent 18% 82%, #7a5a20 82% 88%, transparent 88%),
-    repeating-linear-gradient(0deg, #6b3f1d 0 14px, #5a3317 14px 16px);
-  border: 4px solid #3a220e;
-  border-radius: 0 0 8px 8px;
+    repeating-linear-gradient(0deg, #6b3f1d 0 0.35em, #5a3317 0.35em 0.4em);
+  border: 0.1em solid #3a220e;
+  border-radius: 0 0 0.2em 0.2em;
 }
 .korpus::after { /* Schloss */
   content: '';
   position: absolute;
-  top: -6px; left: 50%;
-  width: 20px; height: 24px;
+  top: -0.15em; left: 50%;
+  width: 0.5em; height: 0.6em;
   transform: translateX(-50%);
   background: var(--gold);
-  border-radius: 3px 3px 8px 8px;
-  box-shadow: inset 0 -6px 0 #b07d1a;
+  border-radius: 0.075em 0.075em 0.2em 0.2em;
+  box-shadow: inset 0 -0.15em 0 #b07d1a;
 }
 .deckel {
   position: absolute;
   inset: 0 0 auto 0;
-  height: 48px;
+  height: 1.2em;
   z-index: 2;
-  background: repeating-linear-gradient(90deg, #7a4a22 0 26px, #5a3317 26px 28px);
-  border: 4px solid #3a220e;
-  border-radius: 80px 80px 4px 4px / 40px 40px 4px 4px;
+  background: repeating-linear-gradient(90deg, #7a4a22 0 0.65em, #5a3317 0.65em 0.7em);
+  border: 0.1em solid #3a220e;
+  border-radius: 2em 2em 0.1em 0.1em / 1em 1em 0.1em 0.1em;
   transform-origin: 50% 100%;
   transition: transform 0.9s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
@@ -488,14 +490,14 @@ h1, h2, .ueberschrift {
 .truhe:not(.offen) .deckel { animation: ruetteln 2.2s 1.4s infinite; }
 @keyframes ruetteln {
   0%, 24%, 100% { transform: none; }
-  4%, 12%, 20% { transform: rotate(-3deg) translateY(-4px); }
-  8%, 16% { transform: rotate(3deg) translateY(-2px); }
+  4%, 12%, 20% { transform: rotate(-3deg) translateY(-0.1em); }
+  8%, 16% { transform: rotate(3deg) translateY(-0.05em); }
 }
-.truhe.offen .deckel { transform: rotateX(115deg) translateY(-6px); }
+.truhe.offen .deckel { transform: rotateX(115deg) translateY(-0.15em); }
 .glanz {
   position: absolute;
-  left: 50%; top: 40px;
-  width: 10px; height: 10px;
+  left: 50%; top: 1em;
+  width: 0.25em; height: 0.25em;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: var(--gold);
@@ -503,21 +505,26 @@ h1, h2, .ueberschrift {
 }
 .truhe.offen .glanz { animation: strahlen 1.2s 0.3s forwards; }
 @keyframes strahlen {
-  to { opacity: 1; box-shadow: 0 0 60px 40px rgba(242, 193, 78, 0.6), 0 0 120px 90px rgba(255, 179, 71, 0.25); }
+  to { opacity: 1; box-shadow: 0 0 1.5em 1em rgba(242, 193, 78, 0.6), 0 0 3em 2.25em rgba(255, 179, 71, 0.25); }
 }
 
 /* Bühne: oben ist schon Platz für den Drucker reserviert, daher bleibt
    die Truhe beim Öffnen genau dort, wo sie ist. */
-.buehne { display: flex; flex-direction: column; align-items: center; }
+.buehne {
+  /* Ein Maß für Bild und Truhe, damit ihr Verhältnis auf jedem Bildschirm gleich bleibt.
+     360px Höhe brauchen W20, Text und Knopf; Bild + Truhe sind zusammen 8.7 * --mass hoch. */
+  --mass: clamp(18px, (100dvh - 360px) / 8.7, min(40px, 10.6vw));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
 .aufzug {
   position: relative;
   z-index: 1; /* vor dem aufgeklappten Deckel */
-  /* Auf niedrigen Bildschirmen kleiner: 485px brauchen W20, Truhe, Text und Knopf,
-     der Rest der Höhe gehört dem Bild (Breite = Höhe * Seitenverhältnis) */
-  width: clamp(110px, (100dvh - 485px) * 2016 / 1488, min(80vw, 300px));
+  width: calc(var(--mass) * 7.5);
   aspect-ratio: 2016 / 1488;
-  margin-top: 50px; /* Platz, um den der Drucker über die Truhe hinaus steigt */
-  margin-bottom: -44px; /* Unterkante = Öffnung der Truhe (Oberkante Korpus) */
+  margin-top: calc(var(--mass) * 1.25); /* Platz, um den der Drucker über die Truhe hinaus steigt */
+  margin-bottom: calc(var(--mass) * -1.1); /* Unterkante = Öffnung der Truhe (Oberkante Korpus) */
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -537,7 +544,7 @@ h1, h2, .ueberschrift {
 .buehne.offen .druckerbild { animation: herauskommen 1.8s 0.6s cubic-bezier(0.25, 1.2, 0.4, 1) forwards; }
 @keyframes herauskommen {
   0% { transform: translateY(105%) scale(0.45); opacity: 1; }
-  100% { transform: translateY(-50px) scale(1); opacity: 1; }
+  100% { transform: translateY(calc(var(--mass) * -1.25)) scale(1); opacity: 1; }
 }
 
 /* Hinweis hängt über der Truhe, ohne Platz im Layout zu belegen */
