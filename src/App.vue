@@ -56,7 +56,7 @@ const WURF_TEXTE = {
     titel: 'Perception check!',
     varianten: {
       hinweis: 'Tap the die to roll!',
-      geschafft: 'Natural 20! Your eyes pierce the darkness …',
+      geschafft: 'Nat 20! Your eyes pierce the darkness …',
     },
   },
 }
