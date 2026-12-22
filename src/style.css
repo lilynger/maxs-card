@@ -262,7 +262,22 @@ h1, h2, .ueberschrift {
   color: var(--feuer);
   text-shadow: 0 0 12px var(--glut);
 }
-.urteil { font-size: 1.3rem; animation: einblenden 0.4s both; }
+.urteil { font-size: 1.3rem; }
+
+/* Würfel genau in der Mitte; die Texte sind absolut darüber verankert */
+.wurf-mitte { position: relative; width: 100%; }
+.ansage {
+  position: absolute;
+  bottom: 100%;
+  left: 0; right: 0;
+  max-height: calc(50dvh - 125px); /* Platz über dem Würfel; längerer Text scrollt */
+  overflow-y: auto;
+  padding: 0.8rem 0.5rem 0;
+  transition: opacity 0.8s;
+}
+.varianten { display: grid; margin-top: 0.5rem; }
+.varianten p { grid-area: 1 / 1; visibility: hidden; text-wrap: balance; }
+.varianten p.sichtbar { visibility: visible; animation: einblenden 0.4s both; }
 
 /* W20: echtes Ikosaeder (SVG, siehe W20.vue), der Würfel ist der Knopf */
 .w20 {
@@ -391,9 +406,7 @@ h1, h2, .ueberschrift {
   background: transparent;
   pointer-events: none;
 }
-.overlay.wurf .ueberschrift, .overlay.wurf .urteil { transition: opacity 0.8s; }
-.overlay.wurf.aufgestiegen .ueberschrift,
-.overlay.wurf.aufgestiegen .urteil { opacity: 0; }
+.overlay.wurf.aufgestiegen .ansage { opacity: 0; }
 
 .licht {
   position: absolute;
@@ -410,7 +423,10 @@ h1, h2, .ueberschrift {
 .gruft.phase-schatz .licht { opacity: 1; }
 
 .overlay.sieg {
-  padding-top: 110px; /* Platz für den kleinen W20 oben */
+  /* Fester Abstand von oben statt zentriert: die Truhe steht unabhängig von der
+     Textlänge. Mindestens 110px Platz für den kleinen W20 oben. */
+  justify-content: flex-start;
+  padding-top: max(110px, calc(50dvh - 230px));
   overflow-y: auto;
   background: rgba(8, 6, 4, 0.45);
 }
@@ -518,9 +534,16 @@ h1, h2, .ueberschrift {
   100% { transform: translateY(-50px) scale(1); opacity: 1; }
 }
 
-/* Text darunter: von Anfang an im Layout (unsichtbar), damit nichts springt */
-.unten { position: relative; }
-.unten .hinweis { position: absolute; top: 0; left: 0; right: 0; margin: 0; }
+/* Hinweis hängt über der Truhe, ohne Platz im Layout zu belegen */
+.truhe-platz { position: relative; }
+.truhe-platz .hinweis {
+  position: absolute;
+  bottom: calc(100% + 0.6rem);
+  left: 50%;
+  width: min(80vw, 22rem);
+  transform: translateX(-50%);
+}
+
 .schatz {
   display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
   visibility: hidden;

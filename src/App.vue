@@ -41,6 +41,30 @@ const wuerfelHalter = ref(null) // umschließt den W20, damit er nach oben schwe
 const wuerfelStil = ref({})
 const NACH_DEM_WURF = ['licht', 'truhe', 'schatz']
 const truheOffen = ref(false)
+
+// Texte beim Würfeln. Länge beliebig, die Position des Würfels hängt nicht davon ab.
+const WURF_TEXTE = {
+  rettung: {
+    titel: 'A trap! Saving throw!',
+    varianten: {
+      hinweis: 'Tap the die to roll!',
+      geschafft: 'Dodged just in time! The trap is disarmed.',
+      verfehlt: 'Too low …',
+    },
+  },
+  wahrnehmung: {
+    titel: 'Perception check!',
+    varianten: {
+      hinweis: 'Tap the die to roll!',
+      geschafft: 'Natural 20! Your eyes pierce the darkness …',
+    },
+  },
+}
+const wurfVariante = computed(() => {
+  if (!wurf.value?.zahl) return 'hinweis'
+  if (!wurf.value.gelandet) return null // Würfel rollt noch
+  return wurf.value.ok ? 'geschafft' : 'verfehlt'
+})
 const bildFehlt = ref(false)
 
 function starten() {
@@ -261,16 +285,23 @@ function wahrnehmungStarten() {
 
     <!-- Würfelwurf -->
     <div v-if="wurf" class="overlay wurf" :class="{ aufgestiegen: NACH_DEM_WURF.includes(phase) }">
-      <p class="ueberschrift">{{ wurf.art === 'wahrnehmung' ? 'Perception check!' : 'A trap! Saving throw!' }}</p>
-      <div ref="wuerfelHalter" class="wuerfel-halter" :style="wuerfelStil">
-        <W20 :zahl="wurf.zahl" @geworfen="wuerfeln" @gelandet="gelandet" />
+      <!-- Nur der Würfel bestimmt das Layout; die Texte hängen darüber und verschieben ihn nie -->
+      <div class="wurf-mitte">
+        <div class="ansage">
+          <p class="ueberschrift">{{ WURF_TEXTE[wurf.art].titel }}</p>
+          <!-- Alle Varianten liegen übereinander, sichtbar ist nur eine: so bleibt auch die Überschrift stehen -->
+          <div class="varianten" aria-live="polite">
+            <p
+              v-for="(text, name) in WURF_TEXTE[wurf.art].varianten"
+              :key="name"
+              :class="[name === 'hinweis' ? 'hinweis' : 'urteil', { sichtbar: name === wurfVariante }]"
+            >{{ text }}</p>
+          </div>
+        </div>
+        <div ref="wuerfelHalter" class="wuerfel-halter" :style="wuerfelStil">
+          <W20 :zahl="wurf.zahl" @geworfen="wuerfeln" @gelandet="gelandet" />
+        </div>
       </div>
-      <p v-if="!wurf.zahl" class="hinweis">Tap the die to roll!</p>
-      <p v-if="wurf.gelandet" class="urteil">
-        <template v-if="wurf.art === 'wahrnehmung'">Natural 20! Your eyes pierce the darkness …</template>
-        <template v-else-if="wurf.ok">Dodged just in time! The trap is disarmed.</template>
-        <template v-else>Too low …</template>
-      </p>
     </div>
 
     <!-- Niederlage -->
@@ -291,14 +322,16 @@ function wahrnehmungStarten() {
             <div class="bett"></div>
           </div>
         </div>
-        <button class="truhe" :class="{ offen: truheOffen }" :disabled="truheOffen" aria-label="Open chest" @click="truheOeffnen">
-          <span class="deckel"></span>
-          <span class="korpus"></span>
-          <span class="glanz"></span>
-        </button>
+        <div class="truhe-platz">
+          <p v-if="!truheOffen" class="hinweis">Tap the chest to open it!</p>
+          <button class="truhe" :class="{ offen: truheOffen }" :disabled="truheOffen" aria-label="Open chest" @click="truheOeffnen">
+            <span class="deckel"></span>
+            <span class="korpus"></span>
+            <span class="glanz"></span>
+          </button>
+        </div>
       </div>
       <div class="unten">
-        <p v-if="!truheOffen" class="hinweis">Tap the chest to open it!</p>
         <div class="schatz" :class="{ sichtbar: truheOffen }" :aria-hidden="!truheOffen">
           <h2>{{ SCHATZ.gruss }}</h2>
           <p>You looted a <a class="anleitung" :href="SCHATZ.anleitung" target="_blank" rel="noopener" :tabindex="truheOffen ? 0 : -1">Bambu Lab P2S</a> printer!</p>
