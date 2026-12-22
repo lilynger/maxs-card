@@ -327,12 +327,12 @@ h1, h2, .ueberschrift {
 .tor-szene {
   /* Die Tür steht unten, darunter nur die Zeile für Knöpfe; auf niedrigen Bildschirmen wird sie
      kleiner, damit W20, Text und Knopf Platz haben. */
-  --tor-hoehe: clamp(200px, 100dvh - 340px, min(80vw, 20rem));
+  --tor-hoehe: clamp(200px, 100dvh - 368px, min(80vw, 20rem));
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  gap: calc(18px + 0.8rem); /* 18px ragt der Torbogen nach oben */
+  gap: calc(18px + 1.5rem); /* 18px ragt der Torbogen nach oben, 1.5rem Abstand zum Text */
   min-height: 100dvh;
   margin: -1rem 0; /* Rand von .gruft ausgleichen */
   padding: 105px 0 14px; /* oben Platz für den kleinen W20 */
@@ -559,7 +559,7 @@ h1, h2, .ueberschrift {
 }
 
 /* Knopfzeile unter der Tür: Platz ist immer reserviert */
-.tor-knoepfe { position: relative; z-index: 6; display: grid; justify-items: center; margin-top: -1rem; }
+.tor-knoepfe { position: relative; z-index: 6; display: grid; justify-items: center; margin-top: -12px; /* Schwelle ragt nur 6px nach unten: auch hier 1.5rem Abstand */ }
 .tor-knoepfe .knopf { grid-area: 1 / 1; margin: 0; visibility: hidden; }
 .tor-knoepfe .knopf.sichtbar { visibility: visible; animation: einblenden 0.6s both; }
 
