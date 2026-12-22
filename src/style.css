@@ -464,6 +464,7 @@ h1, h2, .ueberschrift {
 }
 .korpus {
   position: absolute;
+  z-index: 1; /* vor dem Leuchten, das aus dem Inneren kommt */
   inset: 1em 0 0 0;
   background:
     linear-gradient(90deg, transparent 12%, #7a5a20 12% 18%, transparent 18% 82%, #7a5a20 82% 88%, transparent 88%),
@@ -490,7 +491,6 @@ h1, h2, .ueberschrift {
   border: 0.1em solid #3a220e;
   border-radius: 2em 2em 0.1em 0.1em / 1em 1em 0.1em 0.1em;
   transform-origin: 50% 100%;
-  transition: transform 0.9s cubic-bezier(0.3, 1.5, 0.5, 1);
 }
 /* Geschlossen: der Deckel ruckelt immer wieder, als wolle die Truhe geöffnet werden */
 .truhe:not(.offen) .deckel { animation: ruetteln 2.2s 1.4s infinite; }
@@ -499,7 +499,26 @@ h1, h2, .ueberschrift {
   4%, 12%, 20% { transform: rotate(-3deg) translateY(-0.1em); }
   8%, 16% { transform: rotate(3deg) translateY(-0.05em); }
 }
-.truhe.offen .deckel { transform: rotateX(115deg) translateY(-0.15em); }
+/* Offen: der Deckel klappt nach hinten. Seine Vorderkante wandert nach oben, dahinter
+   wird die Innenseite sichtbar, die hinter dem Korpus aufrecht stehen bleibt. */
+.truhe.offen .deckel { transform-origin: 50% 0; animation: aufklappen 0.7s ease-in-out both; }
+@keyframes aufklappen {
+  from { transform: none; filter: none; }
+  to { transform: scaleY(0); filter: brightness(1.4); }
+}
+.truhe::before { /* Innenseite des Deckels */
+  content: '';
+  position: absolute;
+  inset: 0 0.12em auto; /* weiter hinten, daher etwas schmaler */
+  height: 1.25em;
+  background:
+    linear-gradient(0deg, #0d0703 18%, transparent 75%),
+    repeating-linear-gradient(90deg, #4a2a12 0 0.65em, #35200d 0.65em 0.7em);
+  border: 0.1em solid #3a220e;
+  border-radius: 2em 2em 0.1em 0.1em / 1em 1em 0.1em 0.1em;
+  visibility: hidden;
+}
+.truhe.offen::before { visibility: visible; }
 .glanz {
   position: absolute;
   left: 50%; top: 1em;
